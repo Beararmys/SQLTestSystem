@@ -1,0 +1,257 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>教师登录 - SQL课程在线答题平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./static/all.min.css">
+    <style>
+        .teacher-login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .teacher-login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .teacher-login-box h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .teacher-login-box h1 i {
+            font-size: 28px;
+        }
+
+        .teacher-login-box .form-group {
+            margin-bottom: 20px;
+        }
+
+        .teacher-login-box label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .teacher-login-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .teacher-login-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .teacher-login-box .btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .teacher-login-box .btn:hover {
+            background: #5568d3;
+        }
+
+        .teacher-login-box .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .teacher-login-box .error-message {
+            color: #e74c3c;
+            margin-top: 10px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .teacher-login-box .success-message {
+            color: #27ae60;
+            margin-top: 10px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .teacher-login-box .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .teacher-login-box .back-link a {
+            color: #667eea;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .teacher-login-box .back-link a:hover {
+            text-decoration: underline;
+        }
+
+
+        
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .back-link a {
+            color: #764ba2;
+            text-decoration: none;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+        
+        .back-link a:hover {
+            color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="teacher-login-container">
+        <div class="teacher-login-box">
+            <h1><i class="fas fa-chalkboard-teacher"></i> 教师登录</h1>
+            
+
+            <form id="teacherLoginForm">
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> 用户名</label>
+                    <input type="text" id="username" name="username" required placeholder="请输入用户名">
+                </div>
+
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> 密码</label>
+                    <input type="password" id="password" name="password" required placeholder="请输入密码">
+                </div>
+
+                <button type="submit" class="btn" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> 登录
+                </button>
+
+                <div id="errorMessage" class="error-message" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i> <span id="errorText"></span>
+                </div>
+
+                <div id="successMessage" class="success-message" style="display: none;">
+                    <i class="fas fa-check-circle"></i> <span id="successText"></span>
+                </div>
+            </form>
+
+            <div class="back-link">
+                <a href="login.html"><i class="fas fa-arrow-left"></i> 返回学生登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('teacherLoginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const errorElement = document.getElementById('errorMessage');
+            const successElement = document.getElementById('successMessage');
+            const errorText = document.getElementById('errorText');
+            const successText = document.getElementById('successText');
+            
+            // 重置状态
+            errorElement.style.display = 'none';
+            successElement.style.display = 'none';
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
+            
+            // 发送登录请求
+            fetch('/api/chapters/teacher/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 登录成功
+                    successText.textContent = '登录成功，正在跳转...';
+                    successElement.style.display = 'flex';
+                    
+                    // 保存教师信息到localStorage
+                    localStorage.setItem('teacher', JSON.stringify(data.data));
+                    localStorage.setItem('teacherToken', 'teacher_' + Date.now());
+                    
+                    // 跳转到教师管理页面
+                    setTimeout(() => {
+                        window.location.href = 'teacher_resources.html';
+                    }, 1000);
+                } else {
+                    // 登录失败
+                    errorText.textContent = data.message || '登录失败，请检查用户名和密码';
+                    errorElement.style.display = 'flex';
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登录';
+                }
+            })
+            .catch(error => {
+                console.error('登录错误:', error);
+                errorText.textContent = '网络错误，请检查服务器连接';
+                errorElement.style.display = 'flex';
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登录';
+            });
+        });
+
+        // 检查是否已登录
+        function checkTeacherLogin() {
+            const teacher = localStorage.getItem('teacher');
+            const teacherToken = localStorage.getItem('teacherToken');
+            
+            if (teacher && teacherToken) {
+                // 已登录，跳转到管理页面
+                window.location.href = 'teacher_resources.html';
+            }
+        }
+
+        // 页面加载时检查登录状态
+        checkTeacherLogin();
+    </script>
+</body>
+</html>

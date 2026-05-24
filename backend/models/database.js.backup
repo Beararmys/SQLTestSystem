@@ -1,0 +1,293 @@
+const sqlite3 = require('sqlite3').verbose();
+const path = require('path');
+
+const dbPath = path.join(__dirname, '../../database.db');
+const db = new sqlite3.Database(dbPath);
+
+// 初始化数据库表
+db.serialize(() => {
+  // 学生表
+  db.run(`CREATE TABLE IF NOT EXISTS students (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    name TEXT,
+    class_name TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
+  // 题目表
+  db.run(`CREATE TABLE IF NOT EXISTS questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    description TEXT,
+    table_schema TEXT,
+    reference_data TEXT,
+    expected_result TEXT,
+    difficulty INTEGER DEFAULT 1,
+    chapter TEXT,
+    knowledge_point TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
+  // 答题记录表
+  db.run(`CREATE TABLE IF NOT EXISTS answers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id TEXT NOT NULL,
+    question_id INTEGER NOT NULL,
+    sql_statement TEXT NOT NULL,
+    start_time DATETIME NOT NULL,
+    end_time DATETIME,
+    execution_result TEXT,
+    is_correct INTEGER DEFAULT 0,
+    error_analysis TEXT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_id) REFERENCES students(student_id),
+    FOREIGN KEY (question_id) REFERENCES questions(id)
+  )`);
+
+  // 推荐记录表
+  db.run(`CREATE TABLE IF NOT EXISTS recommendations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id TEXT NOT NULL,
+    recommended_questions TEXT NOT NULL,
+    selected_question_id INTEGER,
+    enter_timestamp DATETIME,
+    leave_timestamp DATETIME,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_id) REFERENCES students(student_id)
+  )`);
+
+  // ========== BKT与Elo混合模型相关表结构 ==========
+  
+  // 1. 修改现有students表：添加学生全局Elo分数字段
+  db.run(`ALTER TABLE students ADD COLUMN elo REAL DEFAULT 1000.0`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+
+  // 2. 新建knowledge_points表（共享知识点表）
+  // 用于统一管理知识点（如"SELECT基础查询"、"GROUP BY分组查询"、"WHERE条件查询"、"JOIN连接查询"等）
+  // 包含全局BKT默认参数
+  db.run(`CREATE TABLE IF NOT EXISTS knowledge_points (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT UNIQUE NOT NULL,
+    description TEXT,
+    p_l0 REAL DEFAULT 0.2,   -- 初始掌握概率
+    p_t REAL DEFAULT 0.3,    -- 学习速率
+    p_g REAL DEFAULT 0.15,   -- 猜测正确概率
+    p_s REAL DEFAULT 0.1,    -- 已掌握却失误概率
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`);
+
+  // 3. 新建student_knowledge_mastery表（学生-知识点掌握状态表）
+  // 存储每个学生对每个知识点的当前掌握概率（核心BKT状态，在线更新）
+  db.run(`CREATE TABLE IF NOT EXISTS student_knowledge_mastery (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL,
+    knowledge_point_id INTEGER NOT NULL,
+    p_mastery REAL DEFAULT 0.2,  -- 初始值与knowledge_points.p_l0一致
+    last_updated DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+    FOREIGN KEY (knowledge_point_id) REFERENCES knowledge_points(id) ON DELETE CASCADE,
+    UNIQUE(student_id, knowledge_point_id)
+  )`);
+
+  // 为学生-知识点掌握状态表添加索引
+  db.run(`CREATE INDEX IF NOT EXISTS idx_student_knowledge ON student_knowledge_mastery(student_id)`, (err) => {
+    // 忽略错误（索引可能已存在）
+  });
+
+  // 4. 修改现有questions表：添加动态Elo难度分数
+  // 假设questions表已有premarked_difficulty字段（整数类型：1=易, 2=中, 3=难）
+  // 新增elo字段，初始值根据premarked_difficulty映射：1→1000.0, 2→1200.0, 3→1400.0（默认1200.0）
+  db.run(`ALTER TABLE questions ADD COLUMN premarked_difficulty INTEGER`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+  db.run(`ALTER TABLE questions ADD COLUMN elo REAL DEFAULT 1200.0`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+
+  // 5. 添加选择题支持字段
+  db.run(`ALTER TABLE questions ADD COLUMN question_type VARCHAR(20) DEFAULT 'code'`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+  db.run(`ALTER TABLE questions ADD COLUMN options TEXT`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+  db.run(`ALTER TABLE questions ADD COLUMN correct_answer VARCHAR(10)`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+  db.run(`ALTER TABLE questions ADD COLUMN explanation TEXT`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+
+  // 迁移脚本：将现有difficulty值复制到premarked_difficulty（如果premarked_difficulty为空）
+  db.run(`UPDATE questions SET premarked_difficulty = difficulty WHERE premarked_difficulty IS NULL`, (err) => {
+    if (err) {
+      console.error('迁移difficulty到premarked_difficulty时出错:', err);
+    }
+  });
+
+  // 根据premarked_difficulty设置elo初始值
+  // 1=易 → 1000.0, 2=中 → 1200.0, 3=难 → 1400.0
+  db.run(`UPDATE questions SET elo = 1000.0 WHERE premarked_difficulty = 1 AND (elo IS NULL OR elo = 1200.0)`, (err) => {
+    if (err) {
+      console.error('设置elo初始值时出错:', err);
+    }
+  });
+  db.run(`UPDATE questions SET elo = 1200.0 WHERE premarked_difficulty = 2 AND elo IS NULL`, (err) => {
+    if (err) {
+      console.error('设置elo初始值时出错:', err);
+    }
+  });
+  db.run(`UPDATE questions SET elo = 1400.0 WHERE premarked_difficulty = 3 AND (elo IS NULL OR elo = 1200.0)`, (err) => {
+    if (err) {
+      console.error('设置elo初始值时出错:', err);
+    }
+  });
+
+  // 5. 新建question_knowledge_points表（题目-知识点多对多关联表）
+  // 用于存储每道题预标注的知识点
+  db.run(`CREATE TABLE IF NOT EXISTS question_knowledge_points (
+    question_id INTEGER NOT NULL,
+    knowledge_point_id INTEGER NOT NULL,
+    PRIMARY KEY (question_id, knowledge_point_id),
+    FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE,
+    FOREIGN KEY (knowledge_point_id) REFERENCES knowledge_points(id) ON DELETE CASCADE
+  )`);
+
+  // 为题目-知识点关联表添加索引
+  db.run(`CREATE INDEX IF NOT EXISTS idx_question_knowledge ON question_knowledge_points(knowledge_point_id)`, (err) => {
+    // 忽略错误（索引可能已存在）
+  });
+
+  // 6. 新建system_settings表（系统全局参数表）
+  // 用于存储可配置参数，如Elo K因子、BKT掌握阈值等
+  db.run(`CREATE TABLE IF NOT EXISTS system_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  )`);
+
+  // 初始化系统设置默认值
+  db.run(`INSERT OR IGNORE INTO system_settings (key, value) VALUES 
+    ('elo_k_factor', '32'),
+    ('bkt_mastery_threshold', '0.8'),
+    ('recommend_expected_win_rate_min', '0.6'),
+    ('recommend_expected_win_rate_max', '0.8')`, (err) => {
+    if (err) {
+      console.error('初始化系统设置时出错:', err);
+    }
+  });
+
+  // 添加新列（如果不存在）- 保留原有的推荐记录表字段迁移逻辑
+  db.run(`ALTER TABLE recommendations ADD COLUMN enter_timestamp DATETIME`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+  db.run(`ALTER TABLE recommendations ADD COLUMN leave_timestamp DATETIME`, (err) => {
+    // 忽略错误（列可能已存在）
+  });
+  
+  // 注意：SQLite不支持直接删除列，旧的page_stay_duration列会保留但不使用
+
+  // ========== 任务1: 迁移questions表的knowledge_point到knowledge_points表 ==========
+  console.log('开始迁移知识点数据...');
+  
+  // 1. 从questions表中提取所有不同的knowledge_point值并插入到knowledge_points表
+  db.run(`INSERT OR IGNORE INTO knowledge_points (name) 
+    SELECT DISTINCT knowledge_point FROM questions 
+    WHERE knowledge_point IS NOT NULL AND knowledge_point != ''`, (err) => {
+    if (err) {
+      console.error('插入知识点到knowledge_points表时出错:', err);
+    } else {
+      console.log('知识点数据迁移完成');
+    }
+  });
+
+  // 2. 建立题目-知识点关联关系
+  db.run(`INSERT OR IGNORE INTO question_knowledge_points (question_id, knowledge_point_id)
+    SELECT q.id, kp.id
+    FROM questions q
+    JOIN knowledge_points kp ON q.knowledge_point = kp.name
+    WHERE q.knowledge_point IS NOT NULL AND q.knowledge_point != ''`, (err) => {
+    if (err) {
+      console.error('建立题目-知识点关联时出错:', err);
+    } else {
+      console.log('题目-知识点关联建立完成');
+    }
+  });
+
+  // ========== 任务2: 初始化学生知识点掌握状态 ==========
+  // 这个函数会在每次服务器启动时检查并初始化student_knowledge_mastery表
+  function initializeStudentKnowledgeMastery() {
+    console.log('开始检查并初始化学生知识点掌握状态...');
+    
+    // 为每个学生和每个知识点的组合插入初始记录（如果不存在）
+    db.run(`
+      INSERT OR IGNORE INTO student_knowledge_mastery (student_id, knowledge_point_id, p_mastery)
+      SELECT s.id, kp.id, kp.p_l0
+      FROM students s
+      CROSS JOIN knowledge_points kp
+      WHERE NOT EXISTS (
+        SELECT 1 FROM student_knowledge_mastery skm 
+        WHERE skm.student_id = s.id AND skm.knowledge_point_id = kp.id
+      )
+    `, (err) => {
+      if (err) {
+        console.error('初始化学生知识点掌握状态时出错:', err);
+      } else {
+        console.log('学生知识点掌握状态初始化完成');
+      }
+    });
+  }
+
+  // 在数据库初始化完成后调用初始化函数
+  // 使用setTimeout确保之前的SQL操作完成
+  setTimeout(() => {
+    initializeStudentKnowledgeMastery();
+  }, 1000);
+
+  // 插入示例学生数据
+  db.run(`INSERT OR IGNORE INTO students (student_id, password, name, class_name) 
+    VALUES ('2021001', '123456', '张三', '计算机1班')`);
+  db.run(`INSERT OR IGNORE INTO students (student_id, password, name, class_name) 
+    VALUES ('2021002', '123456', '李四', '计算机1班')`);
+
+  // 插入示例题目
+//   db.run(`INSERT OR IGNORE INTO questions (title, description, table_schema, reference_data, expected_result, difficulty, chapter, knowledge_point) 
+//     VALUES (
+//       '查询所有学生信息',
+//       '请查询students表中的所有学生信息',
+//       'CREATE TABLE students (id INT, name VARCHAR(50), age INT, class_name VARCHAR(50));',
+//       'INSERT INTO students VALUES (1, ''张三'', 20, ''计算机1班''), (2, ''李四'', 21, ''计算机2班'');',
+//       '[{"id":1,"name":"张三","age":20,"class_name":"计算机1班"},{"id":2,"name":"李四","age":21,"class_name":"计算机2班"}]',
+//       1,
+//       '第一章',
+//       'SELECT基础查询'
+//     )`);
+
+//   db.run(`INSERT OR IGNORE INTO questions (title, description, table_schema, reference_data, expected_result, difficulty, chapter, knowledge_point) 
+//     VALUES (
+//       '查询年龄大于20的学生',
+//       '请查询students表中年龄大于20的学生信息',
+//       'CREATE TABLE students (id INT, name VARCHAR(50), age INT, class_name VARCHAR(50));',
+//       'INSERT INTO students VALUES (1, ''张三'', 20, ''计算机1班''), (2, ''李四'', 21, ''计算机2班'');',
+//       '[{"id":2,"name":"李四","age":21,"class_name":"计算机2班"}]',
+//       2,
+//       '第一章',
+//       'WHERE条件查询'
+//     )`);
+
+//   db.run(`INSERT OR IGNORE INTO questions (title, description, table_schema, reference_data, expected_result, difficulty, chapter, knowledge_point) 
+//     VALUES (
+//       '统计每个班级的学生人数',
+//       '请统计students表中每个班级的学生人数',
+//       'CREATE TABLE students (id INT, name VARCHAR(50), age INT, class_name VARCHAR(50));',
+//       'INSERT INTO students VALUES (1, ''张三'', 20, ''计算机1班''), (2, ''李四'', 21, ''计算机2班''), (3, ''王五'', 20, ''计算机1班'');',
+//       '[{"class_name":"计算机1班","count":2},{"class_name":"计算机2班","count":1}]',
+//       3,
+//       '第二章',
+//       'GROUP BY分组查询'
+//     )`);
+});
+
+module.exports = db;

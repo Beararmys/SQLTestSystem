@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学生管理 - 教师管理平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./static/all.min.css">
+    <style>
+        body { background: #f0f2f5; }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 20px auto 60px;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* ===== 公用卡片 ===== */
+        .panel {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 14px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+        .panel-head {
+            padding: 16px 20px;
+            background: #f7f8fc;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .panel-head h3 { margin: 0; font-size: 15px; color: #333; }
+        .panel-body { padding: 20px 24px; }
+
+        /* ===== 全局开关卡片 ===== */
+        .global-switch-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .switch-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .switch-desc {
+            font-size: 13px;
+            color: #888;
+            flex: 1;
+        }
+        /* Toggle switch */
+        .toggle-wrap { display: flex; align-items: center; gap: 10px; }
+        .toggle {
+            position: relative;
+            width: 52px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #ccc;
+            border-radius: 28px;
+            transition: 0.3s;
+        }
+        .toggle-slider:before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            left: 4px;
+            top: 4px;
+            background: #fff;
+            border-radius: 50%;
+            transition: 0.3s;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+        }
+        .toggle input:checked + .toggle-slider { background: #43d787; }
+        .toggle input:checked + .toggle-slider:before { transform: translateX(24px); }
+        .toggle-status {
+            font-size: 13px;
+            font-weight: 600;
+            min-width: 32px;
+        }
+        .toggle-status.on  { color: #27ae60; }
+        .toggle-status.off { color: #e74c3c; }
+
+        /* ===== 筛选/操作栏 ===== */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .toolbar select, .toolbar input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #333;
+            background: #fff;
+            transition: border-color 0.2s;
+        }
+        .toolbar select:focus, .toolbar input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .toolbar input { width: 200px; }
+
+        .btn {
+            padding: 8px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .btn:hover { opacity: 0.88; transform: translateY(-1px); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-primary  { background: #667eea; color: #fff; }
+        .btn-success  { background: #43d787; color: #fff; }
+        .btn-warning  { background: #f0803c; color: #fff; }
+        .btn-ghost    { background: #f0f0f0; color: #555; border: 1px solid #ddd; }
+        .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+        /* ===== Excel 风格表格 ===== */
+        .excel-wrap {
+            overflow: auto;
+            max-height: 600px;
+            border: 1px solid #dde1ea;
+            border-radius: 8px;
+        }
+        .student-table {
+            width: max-content;
+            min-width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 13px;
+        }
+        .student-table th,
+        .student-table td {
+            padding: 9px 14px;
+            border-bottom: 1px solid #eef0f5;
+            border-right: 1px solid #eef0f5;
+            white-space: nowrap;
+        }
+        .student-table th:last-child,
+        .student-table td:last-child { border-right: none; }
+        /* 固定表头 */
+        .student-table thead th {
+            position: sticky;
+            top: 0;
+            background: #f3f5fb;
+            color: #444;
+            font-weight: 600;
+            z-index: 3;
+            border-bottom: 2px solid #dde1ea;
+        }
+        /* 固定左侧三列 */
+        .student-table th:nth-child(1),
+        .student-table td:nth-child(1) { position: sticky; left: 0;   min-width: 110px; z-index: 2; background: #fafbfc; }
+        .student-table th:nth-child(2),
+        .student-table td:nth-child(2) { position: sticky; left: 110px; min-width: 80px; z-index: 2; background: #fafbfc; }
+        .student-table th:nth-child(3),
+        .student-table td:nth-child(3) { position: sticky; left: 190px; min-width: 140px; z-index: 2; background: #fafbfc; border-right: 2px solid #dde1ea; }
+        .student-table thead th:nth-child(1),
+        .student-table thead th:nth-child(2),
+        .student-table thead th:nth-child(3) { z-index: 4; background: #f3f5fb; }
+        .student-table tr:hover td { background: #f2f4ff; }
+        .student-table tr:hover td:nth-child(1),
+        .student-table tr:hover td:nth-child(2),
+        .student-table tr:hover td:nth-child(3) { background: #edf0ff; }
+
+        /* DoX 选择器 */
+        .dox-select {
+            padding: 5px 8px;
+            border: 1.5px solid #dde1ea;
+            border-radius: 6px;
+            font-size: 12px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            min-width: 90px;
+        }
+        .dox-select:focus { outline: none; border-color: #667eea; }
+        .dox-select.low    { background: #fff8e1; color: #e67e22; border-color: #f0c36d; }
+        .dox-select.medium { background: #e8f4fd; color: #2980b9; border-color: #87ceeb; }
+        .dox-select.high   { background: #e8f8f0; color: #27ae60; border-color: #a8e6c0; }
+
+        /* 批量操作区 */
+        .batch-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #f7f8fc;
+            border-radius: 8px;
+            flex-wrap: wrap;
+        }
+        .batch-bar label { font-size: 13px; color: #555; font-weight: 500; }
+        .batch-bar select {
+            padding: 6px 10px;
+            border: 1.5px solid #dde1ea;
+            border-radius: 6px;
+            font-size: 13px;
+            background: #fff;
+        }
+
+        /* 状态徽章 */
+        .dirty-dot {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #f0803c;
+            margin-left: 4px;
+            vertical-align: middle;
+        }
+
+        /* 统计摘要 */
+        .stats-row {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .stat-chip {
+            background: #f7f8fc;
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 13px;
+            color: #555;
+        }
+        .stat-chip strong { color: #667eea; }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #2c3e50;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 24px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 9999;
+            white-space: nowrap;
+        }
+        #toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        #toast.success { background: #27ae60; }
+        #toast.error   { background: #e74c3c; }
+
+        /* 空状态 */
+        .empty-tip {
+            text-align: center;
+            padding: 60px 20px;
+            color: #bbb;
+            font-size: 14px;
+        }
+        .empty-tip .icon { font-size: 48px; margin-bottom: 12px; }
+
+        /* 签到 input */
+        .checkin-input {
+            width: 72px;
+            padding: 5px 8px;
+            border: 1.5px solid #dde1ea;
+            border-radius: 6px;
+            font-size: 13px;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+        .checkin-input:focus { outline: none; border-color: #667eea; }
+        .checkin-input.dirty { border-color: #f0803c; background: #fff8f4; }
+    </style>
+</head>
+<body>
+<!-- 导航栏 -->
+<div class="navbar">
+    <h2><i class="fas fa-chalkboard-teacher"></i> 教师管理平台</h2>
+    <div class="user-info">
+        <div class="nav-links">
+            <a href="teacher_resources.html"><i class="fas fa-book-open"></i> 学习资源管理</a>
+            <a href="teacher_test.html"><i class="fas fa-edit"></i> 题目管理</a>
+            <a href="teacher_images.html"><i class="fas fa-image"></i> 图片管理</a>
+            <a href="teacher_survey_editor.html"><i class="fas fa-clipboard-list"></i> 问卷/反思管理</a>
+            <a href="teacher_practice_monitor.html"><i class="fas fa-chart-line"></i> 练习监控</a>
+            <a href="teacher_fixed_practice.html"><i class="fas fa-chalkboard"></i> 课堂练习</a>
+            <a href="teacher_tasks.html"><i class="fas fa-tasks"></i> 学习任务</a>
+            <a href="teacher_dox_settings.html" class="active"><i class="fas fa-sliders-h"></i> 学生管理</a>
+            <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+        </div>
+    </div>
+</div>
+
+<div class="main-container">
+
+    <!-- ① 全局推理链开关 -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="fas fa-toggle-on"></i> 全局推理链开关</h3>
+        </div>
+        <div class="panel-body">
+            <div class="global-switch-row">
+                <span class="switch-label">推理链功能</span>
+                <span class="switch-desc">关闭后，所有学生的推荐页面将不再生成 AI 推荐解释（推理链），可降低 AI 接口调用压力。</span>
+                <div class="toggle-wrap">
+                    <label class="toggle">
+                        <input type="checkbox" id="globalToggle" onchange="onGlobalToggle(this)">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-status" id="globalToggleStatus">—</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ② 排行榜统计起始时间 -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="fas fa-trophy"></i> 排行榜统计起始时间</h3>
+        </div>
+        <div class="panel-body">
+            <div class="global-switch-row" style="flex-wrap:wrap;gap:16px;">
+                <span class="switch-label">统计起始时间</span>
+                <span class="switch-desc">仅统计该时间点之后的答题记录计入排行榜，格式：YYYY-MM-DD HH:mm:ss</span>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <input type="datetime-local" id="leaderboardStartTimeInput"
+                        step="1"
+                        style="padding:7px 12px;border:1.5px solid #dde1ea;border-radius:8px;font-size:14px;color:#333;background:#fff;outline:none;min-width:220px;">
+                    <button class="btn btn-primary btn-sm" onclick="saveLeaderboardStartTime()">
+                        <i class="fas fa-save"></i> 保存
+                    </button>
+                    <span id="leaderboardStartTimeStatus" style="font-size:13px;color:#888;"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ③ 签到次数管理 -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="fas fa-calendar-check"></i> 学生签到次数管理</h3>
+            <div id="checkinStatsRow" class="stats-row"></div>
+        </div>
+        <div class="panel-body" style="padding-bottom:10px">
+
+            <!-- 批量设置 -->
+            <div class="batch-bar" style="margin-bottom:10px">
+                <label><i class="fas fa-magic"></i> 批量设置签到</label>
+                <select id="checkinBatchClass">
+                    <option value="">全部学生</option>
+                </select>
+                <span style="font-size:13px;color:#555">签到次数设为</span>
+                <input type="number" id="checkinBatchCount" min="0" max="999" value="0"
+                    style="width:72px;padding:6px 10px;border:1.5px solid #dde1ea;border-radius:6px;font-size:13px;text-align:center;">
+                <button class="btn btn-warning btn-sm" onclick="applyCheckinBatch()"><i class="fas fa-magic"></i> 一键应用</button>
+                <span style="font-size:12px;color:#aaa;margin-left:8px">提示：操作后需点击下方"保存"</span>
+            </div>
+
+            <!-- 统一增加 -->
+            <div class="batch-bar" style="margin-bottom:14px">
+                <label><i class="fas fa-plus-circle"></i> 统一增加签到</label>
+                <select id="checkinAddClass">
+                    <option value="">全部学生</option>
+                </select>
+                <span style="font-size:13px;color:#555">每人增加</span>
+                <input type="number" id="checkinAddCount" min="1" max="999" value="1"
+                    style="width:72px;padding:6px 10px;border:1.5px solid #dde1ea;border-radius:6px;font-size:13px;text-align:center;">
+                <span style="font-size:13px;color:#555">次</span>
+                <button class="btn btn-primary btn-sm" onclick="applyCheckinAdd()"><i class="fas fa-plus"></i> 统一增加</button>
+                <span style="font-size:12px;color:#aaa;margin-left:8px">提示：操作后需点击下方"保存"</span>
+            </div>
+
+            <!-- 筛选 -->
+            <div class="toolbar" style="margin-bottom:14px">
+                <select id="checkinClassFilter" onchange="filterCheckinTable()">
+                    <option value="">全部班级</option>
+                </select>
+                <input type="text" id="checkinSearchInput" placeholder="搜索学号 / 姓名" oninput="filterCheckinTable()">
+                <button class="btn btn-ghost btn-sm" onclick="clearCheckinSearch()"><i class="fas fa-times"></i> 清除</button>
+                <span style="margin-left:auto;font-size:12px;color:#aaa" id="checkinCountLabel"></span>
+            </div>
+
+            <!-- 表格 -->
+            <div class="excel-wrap" id="checkinTableWrap">
+                <div class="empty-tip"><div class="icon">⏳</div><p>加载中…</p></div>
+            </div>
+
+            <!-- 保存 -->
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+                <button class="btn btn-ghost" onclick="loadStudents()"><i class="fas fa-undo"></i> 重置</button>
+                <button class="btn btn-primary" id="checkinSaveBtn" onclick="saveCheckin()"><i class="fas fa-save"></i> 保存签到修改</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ④ 学生 DoX 设置 -->
+    <div class="panel">
+        <div class="panel-head">
+            <h3><i class="fas fa-users-cog"></i> 学生推理链细节设置</h3>
+            <div id="statsRow" class="stats-row"></div>
+        </div>
+        <div class="panel-body" style="padding-bottom:10px">
+
+            <!-- 筛选栏 -->
+            <div class="toolbar" style="margin-bottom:14px">
+                <select id="classFilter" onchange="filterTable()">
+                    <option value="">全部班级</option>
+                </select>
+                <input type="text" id="searchInput" placeholder="搜索学号 / 姓名" oninput="filterTable()">
+                <button class="btn btn-ghost btn-sm" onclick="clearSearch()"><i class="fas fa-times"></i> 清除</button>
+                <span style="margin-left:auto;font-size:12px;color:#aaa" id="countLabel"></span>
+            </div>
+
+            <!-- 批量操作 -->
+            <div class="batch-bar" style="margin-bottom:14px">
+                <label><i class="fas fa-layer-group"></i> 批量设置</label>
+                <select id="batchClass">
+                    <option value="">全部学生</option>
+                </select>
+                <select id="batchQ"><option value="">——选择题目——</option><option value="q1">推理链1</option><option value="q2">推理链2</option><option value="q3">推理链3</option><option value="all">全部</option></select>
+                <select id="batchLevel"><option value="">——选择等级——</option><option value="low">简洁(low)</option><option value="medium">标准(medium)</option><option value="high">详细(high)</option></select>
+                <button class="btn btn-warning btn-sm" onclick="applyBatch()"><i class="fas fa-magic"></i> 应用</button>
+            </div>
+
+            <!-- 表格 -->
+            <div class="excel-wrap" id="tableWrap">
+                <div class="empty-tip"><div class="icon">⏳</div><p>加载中…</p></div>
+            </div>
+
+            <!-- 保存 -->
+            <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px">
+                <button class="btn btn-ghost" onclick="loadStudents()"><i class="fas fa-undo"></i> 重置</button>
+                <button class="btn btn-primary" id="saveBtn" onclick="saveAll()"><i class="fas fa-save"></i> 保存所有修改</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script>
+/* ===== 全局状态 ===== */
+let allStudents = [];   // 原始数据
+let editMap = {};       // 本地DoX修改 { student_id: {dox_q1, dox_q2, dox_q3} }
+let checkinEditMap = {}; // 本地签到修改 { student_id: count }
+let classes = [];
+
+function logout() { localStorage.clear(); location.href = 'teacher_login.html'; }
+
+/* ===== Toast ===== */
+function toast(msg, type = '') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'show' + (type ? ' ' + type : '');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.className = '', 2500);
+}
+
+/* ===== 初始化 ===== */
+async function init() {
+    await Promise.all([loadGlobalSwitch(), loadLeaderboardStartTime(), loadStudents()]);
+}
+
+/* ===== 全局开关 ===== */
+async function loadGlobalSwitch() {
+    try {
+        const data = await API.request('/students/settings/dox-chain-enabled');
+        const chk = document.getElementById('globalToggle');
+        chk.checked = data.enabled !== false;
+        updateToggleLabel(chk.checked);
+    } catch (_) {}
+}
+
+function updateToggleLabel(enabled) {
+    const el = document.getElementById('globalToggleStatus');
+    el.textContent = enabled ? '已开启' : '已关闭';
+    el.className = 'toggle-status ' + (enabled ? 'on' : 'off');
+}
+
+async function onGlobalToggle(chk) {
+    try {
+        updateToggleLabel(chk.checked);
+        await API.request('/students/settings/dox-chain-enabled', {
+            method: 'PUT',
+            body: JSON.stringify({ enabled: chk.checked })
+        });
+        toast(chk.checked ? '推理链已全局开启' : '推理链已全局关闭', 'success');
+    } catch (e) {
+        toast('操作失败: ' + e.message, 'error');
+        chk.checked = !chk.checked;
+        updateToggleLabel(chk.checked);
+    }
+}
+
+/* ===== 排行榜统计起始时间 ===== */
+async function loadLeaderboardStartTime() {
+    try {
+        const data = await API.request('/students/settings/leaderboard-start-time');
+        if (data.success && data.leaderboard_start_time) {
+            // 将 "YYYY-MM-DD HH:mm:ss" 转为 datetime-local 格式 "YYYY-MM-DDTHH:mm:ss"
+            const val = data.leaderboard_start_time.replace(' ', 'T');
+            document.getElementById('leaderboardStartTimeInput').value = val;
+            document.getElementById('leaderboardStartTimeStatus').textContent =
+                '当前：' + data.leaderboard_start_time;
+        }
+    } catch (_) {}
+}
+
+async function saveLeaderboardStartTime() {
+    const inputVal = document.getElementById('leaderboardStartTimeInput').value;
+    if (!inputVal) {
+        toast('请先选择时间', 'error');
+        return;
+    }
+    // datetime-local 返回 "YYYY-MM-DDTHH:mm:ss"，需转换为 "YYYY-MM-DD HH:mm:ss"
+    const formatted = inputVal.replace('T', ' ');
+    // 补秒（若只有 HH:mm）
+    const timeStr = formatted.length === 16 ? formatted + ':00' : formatted;
+    try {
+        const data = await API.request('/students/settings/leaderboard-start-time', {
+            method: 'PUT',
+            body: JSON.stringify({ leaderboard_start_time: timeStr })
+        });
+        if (data.success) {
+            document.getElementById('leaderboardStartTimeStatus').textContent = '当前：' + timeStr;
+            toast('排行榜起始时间已保存', 'success');
+        } else {
+            toast('保存失败: ' + (data.message || ''), 'error');
+        }
+    } catch (e) {
+        toast('保存失败: ' + e.message, 'error');
+    }
+}
+
+/* ===== 加载学生 ===== */
+async function loadStudents() {
+    editMap = {};
+    checkinEditMap = {};
+    try {
+        const data = await API.request('/students/dox-settings/all');
+        if (!data.success) { toast('加载失败', 'error'); return; }
+        allStudents = data.students;
+
+        // 收集班级
+        classes = [...new Set(allStudents.map(s => s.class_name).filter(Boolean))].sort();
+        fillClassSelects();
+        renderStats();
+        renderTable(allStudents);
+        renderCheckinStats();
+        renderCheckinTable(allStudents);
+        updateCheckinSaveBtn();
+    } catch (e) {
+        toast('加载失败: ' + e.message, 'error');
+    }
+}
+
+function fillClassSelects() {
+    const opts = classes.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
+    document.getElementById('classFilter').innerHTML = '<option value="">全部班级</option>' + opts;
+    document.getElementById('batchClass').innerHTML  = '<option value="">全部学生</option>' + opts;
+    document.getElementById('checkinClassFilter').innerHTML = '<option value="">全部班级</option>' + opts;
+    document.getElementById('checkinBatchClass').innerHTML  = '<option value="">全部学生</option>' + opts;
+    document.getElementById('checkinAddClass').innerHTML    = '<option value="">全部学生</option>' + opts;
+}
+
+function renderStats() {
+    const low    = allStudents.filter(s => s.dox_q1==='low'   || s.dox_q2==='low'   || s.dox_q3==='low').length;
+    const medium = allStudents.filter(s => s.dox_q1==='medium'|| s.dox_q2==='medium'|| s.dox_q3==='medium').length;
+    const high   = allStudents.filter(s => s.dox_q1==='high'  || s.dox_q2==='high'  || s.dox_q3==='high').length;
+    document.getElementById('statsRow').innerHTML = `
+        <div class="stat-chip">共 <strong>${allStudents.length}</strong> 名学生</div>
+        <div class="stat-chip">简洁涉及 <strong>${low}</strong> 人</div>
+        <div class="stat-chip">标准涉及 <strong>${medium}</strong> 人</div>
+        <div class="stat-chip">详细涉及 <strong>${high}</strong> 人</div>`;
+}
+
+/* ===== 渲染表格 ===== */
+function renderTable(students) {
+    const wrap = document.getElementById('tableWrap');
+    document.getElementById('countLabel').textContent = `显示 ${students.length} / ${allStudents.length} 人`;
+
+    if (!students.length) {
+        wrap.innerHTML = '<div class="empty-tip"><div class="icon">🔍</div><p>未找到匹配的学生</p></div>';
+        return;
+    }
+
+    const Q_LABELS = ['推理链 Q1', '推理链 Q2', '推理链 Q3'];
+    const Q_KEYS   = ['dox_q1', 'dox_q2', 'dox_q3'];
+
+    let html = `<table class="student-table"><thead><tr>
+        <th>学号</th><th>姓名</th><th>班级</th>
+        ${Q_LABELS.map((l,i) => `<th style="min-width:130px">${l}<br><span style="font-size:11px;font-weight:400;color:#999">${['简洁/标准/详细','简洁/标准/详细','简洁/标准/详细'][i]}</span></th>`).join('')}
+    </tr></thead><tbody>`;
+
+    students.forEach(s => {
+        const current = editMap[s.student_id] || s;
+        const dirty = !!editMap[s.student_id];
+        html += `<tr>
+            <td>${escHtml(s.student_id)}${dirty ? '<span class="dirty-dot"></span>' : ''}</td>
+            <td>${escHtml(s.name || '')}</td>
+            <td>${escHtml(s.class_name || '')}</td>
+            ${Q_KEYS.map(k => `
+            <td>
+                <select class="dox-select ${current[k]||'medium'}"
+                    data-sid="${escHtml(s.student_id)}" data-key="${k}"
+                    onchange="onDoxChange(this)">
+                    <option value="low"    ${current[k]==='low'   ?'selected':''}>简洁 (low)</option>
+                    <option value="medium" ${(current[k]||'medium')==='medium'?'selected':''}>标准 (medium)</option>
+                    <option value="high"   ${current[k]==='high'  ?'selected':''}>详细 (high)</option>
+                </select>
+            </td>`).join('')}
+        </tr>`;
+    });
+
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+}
+
+/* ===== DoX 变更 ===== */
+function onDoxChange(sel) {
+    const sid = sel.dataset.sid;
+    const key = sel.dataset.key;
+    const val = sel.value;
+
+    // 更新本地 editMap（基于原始数据合并）
+    const orig = allStudents.find(s => s.student_id === sid) || {};
+    if (!editMap[sid]) editMap[sid] = { dox_q1: orig.dox_q1, dox_q2: orig.dox_q2, dox_q3: orig.dox_q3 };
+    editMap[sid][key] = val;
+
+    // 若与原始相同，移除脏标记
+    if (editMap[sid].dox_q1 === orig.dox_q1 && editMap[sid].dox_q2 === orig.dox_q2 && editMap[sid].dox_q3 === orig.dox_q3) {
+        delete editMap[sid];
+    }
+
+    // 更新 select 样式
+    sel.className = `dox-select ${val}`;
+
+    // 更新学号格的脏点
+    const tr = sel.closest('tr');
+    const td0 = tr.querySelector('td:first-child');
+    const sid0 = allStudents.find(s => s.student_id === sel.dataset.sid)?.student_id || '';
+    td0.innerHTML = escHtml(sid0) + (editMap[sid] ? '<span class="dirty-dot"></span>' : '');
+
+    updateSaveBtn();
+}
+
+function updateSaveBtn() {
+    const cnt = Object.keys(editMap).length;
+    const btn = document.getElementById('saveBtn');
+    btn.textContent = cnt > 0 ? `保存所有修改（${cnt} 人）` : '保存所有修改';
+    btn.disabled = cnt === 0;
+}
+
+/* ===== 筛选 ===== */
+function filterTable() {
+    const cls    = document.getElementById('classFilter').value;
+    const kw     = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filtered = allStudents.filter(s => {
+        if (cls && s.class_name !== cls) return false;
+        if (kw && !s.student_id.toLowerCase().includes(kw) && !(s.name||'').toLowerCase().includes(kw)) return false;
+        return true;
+    });
+    renderTable(filtered);
+}
+
+function clearSearch() {
+    document.getElementById('classFilter').value = '';
+    document.getElementById('searchInput').value = '';
+    filterTable();
+}
+
+/* ===== 批量应用 ===== */
+function applyBatch() {
+    const cls   = document.getElementById('batchClass').value;
+    const qKey  = document.getElementById('batchQ').value;
+    const level = document.getElementById('batchLevel').value;
+
+    if (!qKey || !level) { toast('请选择题目和等级', 'error'); return; }
+
+    const keys = qKey === 'all' ? ['dox_q1','dox_q2','dox_q3'] : [`dox_${qKey}`];
+    let cnt = 0;
+    allStudents.forEach(s => {
+        if (cls && s.class_name !== cls) return;
+        const orig = s;
+        if (!editMap[s.student_id]) editMap[s.student_id] = { dox_q1: orig.dox_q1, dox_q2: orig.dox_q2, dox_q3: orig.dox_q3 };
+        keys.forEach(k => { editMap[s.student_id][k] = level; });
+        // 检查是否与原始相同
+        if (editMap[s.student_id].dox_q1 === orig.dox_q1 && editMap[s.student_id].dox_q2 === orig.dox_q2 && editMap[s.student_id].dox_q3 === orig.dox_q3) {
+            delete editMap[s.student_id];
+        } else {
+            cnt++;
+        }
+    });
+
+    filterTable(); // 重渲染
+    updateSaveBtn();
+    toast(`已批量设置 ${cnt} 名学生`, cnt > 0 ? 'success' : '');
+}
+
+/* ===== 保存 ===== */
+async function saveAll() {
+    const dirty = Object.entries(editMap);
+    if (!dirty.length) return;
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中…';
+
+    let ok = 0, fail = 0;
+    for (const [sid, settings] of dirty) {
+        try {
+            const res = await API.request(`/students/${sid}/dox-settings`, {
+                method: 'PUT',
+                body: JSON.stringify(settings)
+            });
+            if (res.success) {
+                // 同步回 allStudents
+                const s = allStudents.find(x => x.student_id === sid);
+                if (s) { s.dox_q1 = settings.dox_q1; s.dox_q2 = settings.dox_q2; s.dox_q3 = settings.dox_q3; }
+                ok++;
+            } else { fail++; }
+        } catch (_) { fail++; }
+    }
+
+    editMap = {};
+    renderStats();
+    filterTable();
+    updateSaveBtn();
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-save"></i> 保存所有修改';
+
+    if (fail === 0) toast(`已成功保存 ${ok} 名学生的设置`, 'success');
+    else toast(`保存完成：${ok} 成功，${fail} 失败`, fail > 0 ? 'error' : 'success');
+}
+
+/* ===== 签到统计 ===== */
+function renderCheckinStats() {
+    const total = allStudents.length;
+    const sum   = allStudents.reduce((a, s) => a + (parseInt(s.checkin_count) || 0), 0);
+    const avg   = total ? (sum / total).toFixed(1) : 0;
+    const max   = allStudents.reduce((a, s) => Math.max(a, parseInt(s.checkin_count) || 0), 0);
+    document.getElementById('checkinStatsRow').innerHTML = `
+        <div class="stat-chip">共 <strong>${total}</strong> 名学生</div>
+        <div class="stat-chip">总签到 <strong>${sum}</strong> 次</div>
+        <div class="stat-chip">人均 <strong>${avg}</strong> 次</div>
+        <div class="stat-chip">最高 <strong>${max}</strong> 次</div>`;
+}
+
+/* ===== 渲染签到表格 ===== */
+function renderCheckinTable(students) {
+    const wrap = document.getElementById('checkinTableWrap');
+    document.getElementById('checkinCountLabel').textContent = `显示 ${students.length} / ${allStudents.length} 人`;
+
+    if (!students.length) {
+        wrap.innerHTML = '<div class="empty-tip"><div class="icon">🔍</div><p>未找到匹配的学生</p></div>';
+        return;
+    }
+
+    let html = `<table class="student-table"><thead><tr>
+        <th>学号</th><th>姓名</th><th>班级</th>
+        <th style="min-width:120px">本学期签到次数</th>
+    </tr></thead><tbody>`;
+
+    students.forEach(s => {
+        const currentCount = checkinEditMap.hasOwnProperty(s.student_id)
+            ? checkinEditMap[s.student_id]
+            : (parseInt(s.checkin_count) || 0);
+        const dirty = checkinEditMap.hasOwnProperty(s.student_id);
+        html += `<tr>
+            <td>${escHtml(s.student_id)}${dirty ? '<span class="dirty-dot"></span>' : ''}</td>
+            <td>${escHtml(s.name || '')}</td>
+            <td>${escHtml(s.class_name || '')}</td>
+            <td>
+                <input type="number" class="checkin-input${dirty ? ' dirty' : ''}" min="0" max="999"
+                    value="${currentCount}"
+                    data-sid="${escHtml(s.student_id)}"
+                    onchange="onCheckinChange(this)"
+                    oninput="onCheckinChange(this)">
+            </td>
+        </tr>`;
+    });
+
+    html += '</tbody></table>';
+    wrap.innerHTML = html;
+}
+
+/* ===== 签到变更 ===== */
+function onCheckinChange(input) {
+    const sid = input.dataset.sid;
+    const val = Math.max(0, parseInt(input.value) || 0);
+    const orig = parseInt((allStudents.find(s => s.student_id === sid) || {}).checkin_count) || 0;
+
+    if (val === orig) {
+        delete checkinEditMap[sid];
+        input.classList.remove('dirty');
+    } else {
+        checkinEditMap[sid] = val;
+        input.classList.add('dirty');
+    }
+    // 更新脏点
+    const tr = input.closest('tr');
+    const td0 = tr.querySelector('td:first-child');
+    const hasDot = !!checkinEditMap[sid];
+    td0.innerHTML = escHtml(sid) + (hasDot ? '<span class="dirty-dot"></span>' : '');
+
+    updateCheckinSaveBtn();
+}
+
+function updateCheckinSaveBtn() {
+    const cnt = Object.keys(checkinEditMap).length;
+    const btn = document.getElementById('checkinSaveBtn');
+    btn.textContent = cnt > 0 ? `保存签到修改（${cnt} 人）` : '保存签到修改';
+    btn.disabled = cnt === 0;
+}
+
+/* ===== 签到筛选 ===== */
+function filterCheckinTable() {
+    const cls = document.getElementById('checkinClassFilter').value;
+    const kw  = document.getElementById('checkinSearchInput').value.trim().toLowerCase();
+    const filtered = allStudents.filter(s => {
+        if (cls && s.class_name !== cls) return false;
+        if (kw && !s.student_id.toLowerCase().includes(kw) && !(s.name||'').toLowerCase().includes(kw)) return false;
+        return true;
+    });
+    renderCheckinTable(filtered);
+}
+
+function clearCheckinSearch() {
+    document.getElementById('checkinClassFilter').value = '';
+    document.getElementById('checkinSearchInput').value = '';
+    filterCheckinTable();
+}
+
+/* ===== 批量签到应用 ===== */
+function applyCheckinBatch() {
+    const cls = document.getElementById('checkinBatchClass').value;
+    const cnt = Math.max(0, parseInt(document.getElementById('checkinBatchCount').value) || 0);
+
+    let affected = 0;
+    allStudents.forEach(s => {
+        if (cls && s.class_name !== cls) return;
+        const orig = parseInt(s.checkin_count) || 0;
+        if (cnt !== orig) {
+            checkinEditMap[s.student_id] = cnt;
+            affected++;
+        } else {
+            delete checkinEditMap[s.student_id];
+        }
+    });
+
+    filterCheckinTable();
+    updateCheckinSaveBtn();
+    toast(affected > 0 ? `已批量设置 ${affected} 名学生签到次数为 ${cnt}` : '无变更', affected > 0 ? 'success' : '');
+}
+
+/* ===== 统一增加签到 ===== */
+function applyCheckinAdd() {
+    const cls = document.getElementById('checkinAddClass').value;
+    const delta = parseInt(document.getElementById('checkinAddCount').value) || 0;
+    if (delta <= 0) {
+        toast('增加次数必须大于 0', 'error');
+        return;
+    }
+
+    let affected = 0;
+    allStudents.forEach(s => {
+        if (cls && s.class_name !== cls) return;
+        // 以 editMap 中的值为基础（未修改则用原始值）
+        const base = checkinEditMap.hasOwnProperty(s.student_id)
+            ? checkinEditMap[s.student_id]
+            : (parseInt(s.checkin_count) || 0);
+        checkinEditMap[s.student_id] = base + delta;
+        affected++;
+    });
+
+    filterCheckinTable();
+    updateCheckinSaveBtn();
+    toast(affected > 0 ? `已为 ${affected} 名学生各增加 ${delta} 次签到` : '无变更', affected > 0 ? 'success' : '');
+}
+
+/* ===== 保存签到 ===== */
+async function saveCheckin() {
+    const dirty = Object.entries(checkinEditMap);
+    if (!dirty.length) return;
+
+    const btn = document.getElementById('checkinSaveBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中…';
+
+    let ok = 0, fail = 0;
+    for (const [sid, count] of dirty) {
+        try {
+            const res = await API.request(`/students/${sid}/checkin`, {
+                method: 'PUT',
+                body: JSON.stringify({ checkin_count: count })
+            });
+            if (res.success) {
+                const s = allStudents.find(x => x.student_id === sid);
+                if (s) s.checkin_count = count;
+                ok++;
+            } else { fail++; }
+        } catch (_) { fail++; }
+    }
+
+    checkinEditMap = {};
+    renderCheckinStats();
+    filterCheckinTable();
+    updateCheckinSaveBtn();
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-save"></i> 保存签到修改';
+
+    if (fail === 0) toast(`已成功保存 ${ok} 名学生的签到次数`, 'success');
+    else toast(`保存完成：${ok} 成功，${fail} 失败`, 'error');
+}
+
+/* ===== 工具 ===== */
+function escHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ===== 启动 ===== */
+document.addEventListener('DOMContentLoaded', () => {
+    updateSaveBtn(); // 初始禁用
+    updateCheckinSaveBtn(); // 初始禁用
+    init();
+});
+</script>
+</body>
+</html>

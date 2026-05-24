@@ -1,0 +1,299 @@
+/**
+ * 卡通可爱的弹窗提示系统
+ */
+
+/* 弹窗容器 */
+.cute-toast-container {
+    position: fixed;
+    top: max(20px, calc(20px + env(safe-area-inset-top)));
+    right: 20px;
+    z-index: 10000;
+    pointer-events: none;
+}
+
+/* 单个弹窗 */
+.cute-toast {
+    background: white;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 300px;
+    max-width: 400px;
+    pointer-events: auto;
+    animation: slideIn 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 滑入动画 */
+@keyframes slideIn {
+    from {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* 滑出动画 */
+@keyframes slideOut {
+    from {
+        transform: translateX(0) scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(120%) scale(0.8);
+        opacity: 0;
+    }
+}
+
+.cute-toast.hiding {
+    animation: slideOut 0.3s ease forwards;
+}
+
+/* 弹窗图标容器 */
+.cute-toast-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    animation: bounce 0.6s ease;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+}
+
+/* 不同类型的样式 */
+.cute-toast.success .cute-toast-icon {
+    background: linear-gradient(135deg, #a8e6cf 0%, #56d896 100%);
+    box-shadow: 0 4px 12px rgba(86, 216, 150, 0.4);
+}
+
+.cute-toast.error .cute-toast-icon {
+    background: linear-gradient(135deg, #ffb8b8 0%, #ff6b9d 100%);
+    box-shadow: 0 4px 12px rgba(255, 107, 157, 0.4);
+}
+
+.cute-toast.warning .cute-toast-icon {
+    background: linear-gradient(135deg, #ffd6a5 0%, #ffaa4c 100%);
+    box-shadow: 0 4px 12px rgba(255, 170, 76, 0.4);
+}
+
+.cute-toast.info .cute-toast-icon {
+    background: linear-gradient(135deg, #a8d8ff 0%, #4fb3ff 100%);
+    box-shadow: 0 4px 12px rgba(79, 179, 255, 0.4);
+}
+
+/* 弹窗内容 */
+.cute-toast-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cute-toast-title {
+    font-weight: 600;
+    font-size: 14px;
+    color: #333;
+}
+
+.cute-toast-message {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+/* 关闭按钮 */
+.cute-toast-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #f0f0f0;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #999;
+    font-size: 16px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+}
+
+.cute-toast-close:hover {
+    background: #e0e0e0;
+    color: #666;
+    transform: rotate(90deg);
+}
+
+/* 进度条 */
+.cute-toast-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: rgba(0, 0, 0, 0.1);
+    transition: width linear;
+}
+
+.cute-toast.success .cute-toast-progress {
+    background: linear-gradient(90deg, #56d896, #a8e6cf);
+}
+
+.cute-toast.error .cute-toast-progress {
+    background: linear-gradient(90deg, #ff6b9d, #ffb8b8);
+}
+
+.cute-toast.warning .cute-toast-progress {
+    background: linear-gradient(90deg, #ffaa4c, #ffd6a5);
+}
+
+.cute-toast.info .cute-toast-progress {
+    background: linear-gradient(90deg, #4fb3ff, #a8d8ff);
+}
+
+/* 悬停效果 */
+.cute-toast:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.cute-toast:hover .cute-toast-progress {
+    animation-play-state: paused !important;
+}
+
+/* 响应式 */
+@media (max-width: 768px) {
+    .cute-toast-container {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        top: 20px;
+        width: calc(100% - 40px);
+    }
+    
+    .cute-toast {
+        min-width: auto;
+        max-width: 100%;
+    }
+}
+
+/* 确认对话框样式 */
+.cute-confirm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10001;
+    animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.cute-confirm-box {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+    animation: popIn 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes popIn {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.cute-confirm-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    background: linear-gradient(135deg, #a8d8ff 0%, #4fb3ff 100%);
+}
+
+.cute-confirm-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.cute-confirm-message {
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.cute-confirm-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.cute-confirm-btn {
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cute-confirm-btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.cute-confirm-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+}
+
+.cute-confirm-btn-secondary {
+    background: #f0f0f0;
+    color: #666;
+}
+
+.cute-confirm-btn-secondary:hover {
+    background: #e0e0e0;
+}

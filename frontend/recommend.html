@@ -1,0 +1,1046 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>智能推荐 - SQL课程在线答题平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./static/all.min.css">
+    <script src="./static/lottie-player.js"></script>
+</head>
+
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <h2><i class="fas fa-book"></i> SQL课程在线学习平台</h2>
+        <div class="user-info">
+            <div class="nav-links">
+                <a href="dashboard.html"><i class="fas fa-home"></i> 学习中心</a>
+                <a href="sql-practice.html"><i class="fas fa-database"></i> SQL练习</a>
+                <a href="fixed-practice.html"><i class="fas fa-chalkboard"></i> 课堂练习</a>
+                <a href="recommend.html"><i class="fas fa-edit"></i> 智能练习</a>
+                <a href="reflection.html"><i class="fas fa-clipboard-check"></i> 课程反思</a>
+                <a href="survey.html"><i class="fas fa-poll"></i> 自测报告</a>
+                <a href="analysis.html" class="active"><i class="fas fa-chart-bar"></i> 个人中心</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="recommend-container">
+            <h2>智能推荐题目</h2>
+            <p>基于您的学习情况，为您推荐以下题目：</p>
+
+            <!-- 章节筛选区域 -->
+            <div class="chapter-filter">
+                <label for="chapterSelect">章节筛选:</label>
+                <select id="chapterSelect" onchange="onChapterChange()">
+                    <option value="">加载章节中...</option>
+                </select>
+                <button onclick="refreshRecommendations()" class="refresh-btn">
+                    <i class="fas fa-sync-alt"></i> 刷新推荐
+                </button>
+                <div class="chapter-stats" id="chapterStats">
+                    <div class="stat-item">
+                        <i class="fas fa-book-open"></i>
+                        <span class="stat-label">当前题库</span>
+                        <span class="stat-value" id="statTotal">—</span>
+                        <span class="stat-unit">题</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item answered">
+                        <i class="fas fa-check-circle"></i>
+                        <span class="stat-label">已答过</span>
+                        <span class="stat-value" id="statAnswered">—</span>
+                        <span class="stat-unit">题</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recommend-grid" id="recommendGrid">
+                <div class="loading-container">
+                    <div class="thinking-animation">
+                        <lottie-player src="./static/Browsing.json" background="transparent" speed="1" loop autoplay>
+                        </lottie-player>
+
+                    </div>
+                    <div class="loading-text">
+                        <h3>AI 正在为你精心挑选题目...</h3>
+                        <div class="loading-dots">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                        <p class="loading-tip">根据你的学习情况量身定制</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DoX参数设置弹窗(研究实验用) -->
+    <div id="doxSettingsModal" class="modal">
+        <div class="modal-content dox-research-modal">
+            <span class="close" onclick="closeDoxSettings()">&times;</span>
+            <h3>DoX参数设置 (研究实验控制面板)</h3>
+            <p class="modal-description">分别设置三道推荐题目的DoX(可解释程度)等级,用于实验自变量控制。</p>
+
+            <!-- 题目1的DoX设置 -->
+            <div class="question-dox-setting">
+                <h4><i class="fas fa-list-ol"></i> 题目 1 的DoX等级</h4>
+                <div class="dox-options">
+                    <div class="dox-option compact">
+                        <input type="radio" id="q1Low" name="dox_q1" value="low">
+                        <label for="q1Low">
+                            <i class="fas fa-bolt"></i>
+                            <div>
+                                <strong>低 (Low)</strong>
+                                <span>~50字</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="dox-option compact">
+                        <input type="radio" id="q1Medium" name="dox_q1" value="medium" checked>
+                        <label for="q1Medium">
+                            <i class="fas fa-balance-scale"></i>
+                            <div>
+                                <strong>中 (Medium)</strong>
+                                <span>80-120字</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="dox-option compact">
+                        <input type="radio" id="q1High" name="dox_q1" value="high">
+                        <label for="q1High">
+                            <i class="fas fa-microscope"></i>
+                            <div>
+                                <strong>高 (High)</strong>
+                                <span>180-250字</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 题目2的DoX设置 -->
+            <div class="question-dox-setting">
+                <h4><i class="fas fa-list-ol"></i> 题目 2 的DoX等级</h4>
+                <div class="dox-options">
+                    <div class="dox-option compact">
+                        <input type="radio" id="q2Low" name="dox_q2" value="low">
+                        <label for="q2Low">
+                            <i class="fas fa-bolt"></i>
+                            <div>
+                                <strong>低 (Low)</strong>
+                                <span>~50字</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="dox-option compact">
+                        <input type="radio" id="q2Medium" name="dox_q2" value="medium" checked>
+                        <label for="q2Medium">
+                            <i class="fas fa-balance-scale"></i>
+                            <div>
+                                <strong>中 (Medium)</strong>
+                                <span>80-120字</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="dox-option compact">
+                        <input type="radio" id="q2High" name="dox_q2" value="high">
+                        <label for="q2High">
+                            <i class="fas fa-microscope"></i>
+                            <div>
+                                <strong>高 (High)</strong>
+                                <span>180-250字</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 题目3的DoX设置 -->
+            <div class="question-dox-setting">
+                <h4><i class="fas fa-list-ol"></i> 题目 3 的DoX等级</h4>
+                <div class="dox-options">
+                    <div class="dox-option compact">
+                        <input type="radio" id="q3Low" name="dox_q3" value="low">
+                        <label for="q3Low">
+                            <i class="fas fa-bolt"></i>
+                            <div>
+                                <strong>低 (Low)</strong>
+                                <span>~50字</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="dox-option compact">
+                        <input type="radio" id="q3Medium" name="dox_q3" value="medium" checked>
+                        <label for="q3Medium">
+                            <i class="fas fa-balance-scale"></i>
+                            <div>
+                                <strong>中 (Medium)</strong>
+                                <span>80-120字</span>
+                            </div>
+                        </label>
+                    </div>
+                    <div class="dox-option compact">
+                        <input type="radio" id="q3High" name="dox_q3" value="high">
+                        <label for="q3High">
+                            <i class="fas fa-microscope"></i>
+                            <div>
+                                <strong>高 (High)</strong>
+                                <span>180-250字</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button onclick="saveDoxSettings()" class="save-btn">
+                    <i class="fas fa-save"></i> 保存并应用
+                </button>
+                <p class="hint-text">
+                    <i class="fas fa-info-circle"></i>
+                    保存后将立即刷新推荐题目,以使用新的DoX参数设置
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .chapter-filter {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .chapter-filter label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        #chapterSelect {
+            padding: 10px 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            min-width: 200px;
+            font-size: 14px;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        #chapterSelect:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .refresh-btn {
+            padding: 10px 18px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+
+        .refresh-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* 章节统计 */
+        .chapter-stats {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto;
+            background: #f4f6ff;
+            border: 1px solid #d0d8f8;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #555;
+        }
+
+        .stat-item i {
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .stat-item.answered i {
+            color: #38b06a;
+        }
+
+        .stat-label {
+            color: #777;
+        }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 15px;
+            color: #333;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .stat-item.answered .stat-value {
+            color: #2a9d5c;
+        }
+
+        .stat-unit {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .stat-divider {
+            width: 1px;
+            height: 20px;
+            background: #d0d8f8;
+        }
+
+        .dox-settings-btn {
+            padding: 10px 18px;
+            background: #764ba2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-left: auto;
+        }
+
+        .dox-settings-btn:hover {
+            background: #643a8a;
+        }
+
+        .required-badge {
+            display: inline-block;
+            background: #ffd700;
+            color: #333;
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 3px;
+            margin-left: 8px;
+            font-weight: 700;
+        }
+
+        .recommend-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .recommend-container h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .recommend-container>p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        /* 推荐理由样式 */
+        .recommendation-reason {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+        }
+
+        .reason-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .reason-header i {
+            color: #667eea;
+            font-size: 16px;
+        }
+
+        .reason-title {
+            flex: 1;
+        }
+
+        /* AI决策链样式 */
+        .decision-chain {
+            margin: 15px 0;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea15, #764ba215);
+            border-radius: 6px;
+            border: 1px solid #667eea30;
+        }
+
+        .decision-chain-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #667eea;
+            font-size: 12px;
+        }
+
+        .decision-chain-header i {
+            font-size: 14px;
+        }
+
+        .decision-chain-content {
+            line-height: 1.8;
+            color: #444;
+            font-size: 13px;
+            text-align: justify;
+            word-wrap: break-word;
+        }
+
+        .decision-chain-content strong {
+            color: #4f46e5;
+            font-weight: 600;
+        }
+
+        .decision-chain-content p {
+            margin: 0;
+        }
+
+        /* AI决策链加载动画 */
+        .decision-chain-loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #888;
+            font-size: 12px;
+            padding: 6px 0;
+        }
+
+        .dc-spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #ddd;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: dc-spin 0.8s linear infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes dc-spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* AI决策链已关闭占位 */
+        .decision-chain-disabled {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #bbb;
+            font-size: 12px;
+            padding: 6px 0;
+            font-style: italic;
+        }
+        .decision-chain-disabled i {
+            color: #ccc;
+            font-size: 13px;
+        }
+
+        .reason-metrics {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .metric-item {
+            display: grid;
+            grid-template-columns: 120px 1fr 50px;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .metric-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .metric-label i {
+            color: #667eea;
+            width: 14px;
+        }
+
+        .metric-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .metric-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        .metric-fill.accuracy {
+            background: linear-gradient(90deg, #11998e, #38ef7d);
+        }
+
+        .metric-fill.difficulty {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+        }
+
+        .metric-value {
+            text-align: right;
+            font-weight: 600;
+            color: #333;
+            font-size: 12px;
+        }
+
+        .reason-footer {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .dox-info {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .dox-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .dox-score {
+            font-size: 11px;
+            color: #666;
+        }
+
+        .dox-score strong {
+            color: #667eea;
+        }
+
+        .elo-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .elo-info i {
+            color: #667eea;
+            margin-right: 3px;
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 768px) {
+            .metric-item {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .metric-value {
+                text-align: left;
+            }
+
+            .elo-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .decision-chain-content {
+                font-size: 12px;
+            }
+        }
+
+        /* DoX参数设置弹窗样式 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .dox-research-modal {
+            max-width: 800px;
+        }
+
+        .modal-content h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .modal-description {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 14px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .question-dox-setting {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-dox-setting h4 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-dox-setting h4 i {
+            color: #667eea;
+        }
+
+        .dox-options {
+            display: flex;
+            gap: 15px;
+        }
+
+        .dox-option {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+
+        .dox-option.compact {
+            padding: 12px;
+        }
+
+        .dox-option:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .dox-option input[type="radio"] {
+            display: none;
+        }
+
+        .dox-option input[type="radio"]:checked+label {
+            color: #667eea;
+        }
+
+        .dox-option input[type="radio"]:checked~* {
+            border-color: #667eea;
+        }
+
+        .dox-option label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .dox-option label i {
+            font-size: 20px;
+            color: #667eea;
+        }
+
+        .dox-option label div {
+            flex: 1;
+        }
+
+        .dox-option label strong {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .dox-option label span {
+            display: block;
+            font-size: 11px;
+            color: #666;
+        }
+
+        .modal-footer {
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .hint-text {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .hint-text i {
+            color: #667eea;
+        }
+
+        .save-btn {
+            width: auto;
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .save-btn:hover {
+            background: #5568d3;
+        }
+
+        @media (max-width: 768px) {
+            .dox-options {
+                flex-direction: column;
+            }
+
+            .question-dox-setting {
+                padding: 15px;
+            }
+        }
+
+        /* 加载动画样式 */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            min-height: 260px;
+        }
+
+        .thinking-animation {
+            position: relative;
+            margin-bottom: 16px;
+            width: 200px;
+            height: 200px;
+        }
+
+        .thinking-animation lottie-player {
+            width: 200px;
+            height: 200px;
+        }
+
+        .thinking-person {
+            font-size: 80px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .thought-bubbles {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .bubble {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: float-bubble 3s infinite ease-in-out;
+        }
+
+        .bubble-1 {
+            animation-delay: 0s;
+            left: -40px;
+        }
+
+        .bubble-2 {
+            animation-delay: 1s;
+            left: 0px;
+        }
+
+        .bubble-3 {
+            animation-delay: 2s;
+            left: 40px;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        @keyframes float-bubble {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0.5);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(-40px) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-80px) scale(0.8);
+            }
+        }
+
+        .loading-text {
+            text-align: center;
+        }
+
+        .loading-text h3 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .loading-dots {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .loading-dots span {
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            animation: dot-bounce 1.4s infinite ease-in-out;
+        }
+
+        .loading-dots span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .loading-dots span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes dot-bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0.8);
+                opacity: 0.5;
+            }
+
+            40% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+        }
+
+        .loading-tip {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+            font-style: italic;
+            animation: fade-in-out 2s infinite ease-in-out;
+        }
+
+        @keyframes fade-in-out {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .thinking-person {
+                font-size: 60px;
+            }
+
+            .loading-text h3 {
+                font-size: 16px;
+            }
+
+            .loading-container {
+                padding: 20px;
+                min-height: 220px;
+            }
+
+            .thinking-animation {
+                width: 150px;
+                height: 150px;
+            }
+
+            .thinking-animation lottie-player {
+                width: 150px;
+                height: 150px;
+            }
+        }
+
+        /* 空状态和错误状态样式 */
+        .empty-state,
+        .error-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            min-height: 400px;
+            text-align: center;
+        }
+
+        .empty-icon,
+        .error-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: gentle-bounce 2s infinite ease-in-out;
+        }
+
+        @keyframes gentle-bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .empty-state h3,
+        .error-state h3 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p,
+        .error-state p {
+            color: #666;
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .retry-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .retry-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+    </style>
+
+    <script src="static/marked.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/decisionChainGenerator.js"></script>
+    <script src="js/recommend.js"></script>
+    <script src="js/task-ball.js"></script>
+</body>
+
+</html>

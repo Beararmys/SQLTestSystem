@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>学习资源 - SQL课程在线学习平台</title>
+    <meta http-equiv="refresh" content="0;url=dashboard.html">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .redirect-message {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .redirect-message h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .redirect-message p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="redirect-message">
+        <div class="spinner"></div>
+        <h1>正在跳转到学习中心...</h1>
+        <p>学习资源模块已整合到学习中心页面，正在为您自动跳转。</p>
+        <p>如果跳转未发生，请 <a href="dashboard.html" style="color: white; text-decoration: underline;">点击此处</a>。</p>
+    </div>
+</body>
+</html>

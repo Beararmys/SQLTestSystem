@@ -1,0 +1,234 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>学习分析 - SQL课程在线学习平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./static/all.min.css">
+    <style>
+        .student-profile-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 14px;
+            padding: 20px 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 18px rgba(102,126,234,0.28);
+            color: #fff;
+        }
+        .student-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+            border: 2.5px solid rgba(255,255,255,0.5);
+            letter-spacing: 0;
+        }
+        .student-info {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .student-name {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .student-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .student-meta-item {
+            font-size: 13px;
+            opacity: 0.92;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .student-meta-item i {
+            opacity: 0.8;
+        }
+        /* 签到模块 */
+        .checkin-box {
+            margin-left: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            padding: 12px 22px;
+            min-width: 110px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .checkin-label {
+            font-size: 11px;
+            opacity: 0.75;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .checkin-count {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -1px;
+        }
+        .checkin-unit {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+        .checkin-tip {
+            font-size: 10px;
+            opacity: 0.55;
+            margin-top: 7px;
+            line-height: 1.4;
+            white-space: nowrap;
+        }
+
+        /* 作答历史筛选栏 */
+        .history-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .history-filter-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 16px;
+            border: 1.5px solid #d0d0d0;
+            border-radius: 20px;
+            background: #fff;
+            color: #555;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .history-filter-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+
+        .history-filter-btn.active {
+            background: #667eea;
+            border-color: #667eea;
+            color: #fff;
+        }
+
+        /* 错误按钮激活时用红色 */
+        #hfBtn-incorrect.active {
+            background: #e74c3c;
+            border-color: #e74c3c;
+        }
+
+        /* 正确按钮激活时用绿色 */
+        #hfBtn-correct.active {
+            background: #27ae60;
+            border-color: #27ae60;
+        }
+
+        .history-filter-count {
+            margin-left: auto;
+            font-size: 12px;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <h2><i class="fas fa-book"></i> SQL课程在线学习平台</h2>
+        <div class="user-info">
+            <div class="nav-links">
+                <a href="dashboard.html"><i class="fas fa-home"></i> 学习中心</a>
+                <a href="sql-practice.html"><i class="fas fa-database"></i> SQL练习</a>
+                <a href="fixed-practice.html"><i class="fas fa-chalkboard"></i> 课堂练习</a>
+                <a href="recommend.html"><i class="fas fa-edit"></i> 智能练习</a>
+                <a href="reflection.html"><i class="fas fa-clipboard-check"></i> 课程反思</a>
+                <a href="survey.html"><i class="fas fa-poll"></i> 自测报告</a>
+                <a href="analysis.html" class="active"><i class="fas fa-chart-bar"></i> 个人中心</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 学生信息卡片 -->
+        <div class="student-profile-card" id="student-profile-card">
+            <div class="student-avatar" id="student-avatar"></div>
+            <div class="student-info">
+                <div class="student-name" id="student-name">-</div>
+                <div class="student-meta">
+                    <span class="student-meta-item"><i class="fas fa-id-card"></i> 学号：<span id="student-id">-</span></span>
+                    <span class="student-meta-item"><i class="fas fa-users"></i> 班级：<span id="student-class">-</span></span>
+                </div>
+            </div>
+            <!-- 签到次数 -->
+            <div class="checkin-box">
+                <div class="checkin-label">本学期已签到</div>
+                <div class="checkin-count" id="checkin-count">-</div>
+                <div class="checkin-unit">次</div>
+                <div class="checkin-tip">周五12点-周日12点<br>不定时更新</div>
+            </div>
+        </div>
+
+        <div class="analysis-container">
+            <!-- 章节正确率统计 -->
+            <div class="analysis-card" style="grid-column: 1 / 2;">
+                <h3>章节正确率统计</h3>
+                <div id="chapterStatsContent">
+                    <p>加载中...</p>
+                </div>
+            </div>
+
+            <!-- 作答历史记录 -->
+            <div class="analysis-card" style="grid-column: 2 / 3;">
+                <h3>作答历史记录</h3>
+                <div id="historyContent">
+                    <p>加载中...</p>
+                </div>
+            </div>
+
+            <!-- 排行榜 -->
+            <div class="analysis-card" style="grid-column: 3 / 4;">
+                <h3>排行榜 <span title="
+智能练习页面的正确率不影响课程成绩 
+综合得分∝(正确率、数量、效率)
+" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#ccc;color:#fff;font-size:11px;font-weight:700;cursor:default;vertical-align:middle;line-height:1;margin-left:4px;position:relative;top:-1px;">?</span></h3>
+                <div id="leaderboardContent">
+                    <p>加载中...</p>
+                </div>
+            </div>
+
+            <!-- 知识点热力地图 -->
+            <div class="analysis-card" style="grid-column: 1 / -1;">
+                <h3>知识点热力地图</h3>
+                <div id="heatmapContent">
+                    <p>加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/analysis.js"></script>
+</body>
+</html>

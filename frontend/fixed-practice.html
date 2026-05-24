@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>课堂练习 - SQL课程在线学习平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/ai-chat.css">
+    <link rel="stylesheet" href="./static/all.min.css">
+    <style>
+        /* ===== 整体布局 ===== */
+        .fp-container {
+            max-width: 860px;
+            margin: 30px auto;
+            padding: 0 20px 60px;
+        }
+
+        /* ===== 状态占位 ===== */
+        .fp-placeholder {
+            text-align: center;
+            padding: 80px 20px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.07);
+        }
+        .fp-placeholder .ph-icon { font-size: 64px; margin-bottom: 20px; }
+        .fp-placeholder h3 { font-size: 22px; color: #444; margin-bottom: 10px; }
+        .fp-placeholder p  { font-size: 14px; color: #999; }
+
+        /* ===== 场次标题卡 ===== */
+        .fp-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border-radius: 16px;
+            padding: 28px 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 24px rgba(102,126,234,0.3);
+        }
+        .fp-header h2 { margin: 0 0 8px; font-size: 22px; }
+        .fp-header p  { margin: 0; opacity: 0.9; font-size: 14px; }
+        .fp-header .fp-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        /* ===== 进度条 ===== */
+        .fp-progress-bar {
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+        .fp-progress-fill {
+            height: 100%;
+            background: #fff;
+            border-radius: 2px;
+            transition: width 0.4s;
+        }
+
+        /* ===== 题目卡片 ===== */
+        .fp-question-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px 28px;
+            margin-bottom: 18px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border-left: 4px solid #667eea;
+            transition: box-shadow 0.2s;
+        }
+        .fp-question-card.answered {
+            border-left-color: #43d787;
+        }
+        .fp-question-card:hover {
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .fp-q-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .fp-q-num {
+            background: #667eea;
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .fp-q-type-tag {
+            font-size: 11px;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+        .fp-q-type-tag.text      { background: #e8f4fd; color: #1a77c9; }
+        .fp-q-type-tag.single    { background: #fff3e0; color: #e65100; }
+        .fp-q-type-tag.multiple  { background: #f3e5f5; color: #7b1fa2; }
+        .fp-q-type-tag.rating    { background: #e8f5e9; color: #2e7d32; }
+        .fp-q-required { color: #f44336; font-size: 13px; }
+
+        .fp-q-text {
+            font-size: 15px;
+            color: #2c3e50;
+            line-height: 1.7;
+            margin-bottom: 16px;
+            font-weight: 500;
+            white-space: pre-wrap;
+        }
+
+        /* 文本题 */
+        .fp-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.2s;
+            color: #333;
+        }
+        .fp-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* 单选题 */
+        .fp-options { display: flex; flex-direction: column; gap: 10px; }
+        .fp-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 16px;
+            border: 2px solid #e8ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            user-select: none;
+        }
+        .fp-option:hover { border-color: #667eea; background: #f5f7ff; }
+        .fp-option.selected { border-color: #667eea; background: #f0f2ff; }
+        .fp-option.selected.multi { border-color: #7b1fa2; background: #f8f0ff; }
+        .fp-option-mark {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+            transition: all 0.15s;
+        }
+        .fp-option.multi .fp-option-mark { border-radius: 4px; }
+        .fp-option.selected .fp-option-mark {
+            background: #667eea;
+            border-color: #667eea;
+            color: #fff;
+            font-size: 12px;
+        }
+        .fp-option.selected.multi .fp-option-mark {
+            background: #7b1fa2;
+            border-color: #7b1fa2;
+        }
+        .fp-option-text { font-size: 14px; color: #333; line-height: 1.5; }
+        .fp-option-prefix {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* 评分题 */
+        .fp-rating {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .fp-rating-btn {
+            width: 44px;
+            height: 44px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: #666;
+        }
+        .fp-rating-btn:hover { border-color: #667eea; color: #667eea; }
+        .fp-rating-btn.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-color: transparent;
+            color: #fff;
+        }
+        .fp-rating-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 6px;
+        }
+
+        /* ===== 提交区域 ===== */
+        .fp-submit-area {
+            text-align: center;
+            margin-top: 30px;
+            padding: 24px;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .fp-progress-text {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 16px;
+        }
+        .fp-submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+            border: none;
+            padding: 14px 48px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102,126,234,0.4);
+            transition: all 0.2s;
+        }
+        .fp-submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(102,126,234,0.5);
+        }
+        .fp-submit-btn:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* ===== 提交成功弹窗 ===== */
+        .fp-success-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .fp-success-overlay.show { display: flex; }
+        .fp-success-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 48px 40px;
+            text-align: center;
+            max-width: 420px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            animation: fpBounceIn 0.5s cubic-bezier(0.68,-0.55,0.265,1.55);
+        }
+        .fp-success-icon { font-size: 72px; margin-bottom: 20px; }
+        .fp-success-title { font-size: 28px; color: #43d787; font-weight: bold; margin-bottom: 10px; }
+        .fp-success-msg { font-size: 15px; color: #666; line-height: 1.6; }
+
+        @keyframes fpBounceIn {
+            0%   { transform: scale(0.3); opacity: 0; }
+            60%  { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ===== 已关闭提示 ===== */
+        .fp-closed-banner {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #f57c00;
+        }
+
+        /* ===== 已提交提示 ===== */
+        .fp-submitted-banner {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            border: 1px solid #a5d6a7;
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #2e7d32;
+            font-weight: 500;
+        }
+        .fp-submitted-banner i { font-size: 18px; }
+
+        /* ===== 已提交后题目灰化 ===== */
+        .fp-question-card.fp-done-disabled {
+            opacity: 0.6;
+            border-left-color: #bdbdbd !important;
+            background: #f9f9f9;
+        }
+        .fp-question-card.fp-done-disabled .fp-q-num {
+            background: #bdbdbd;
+        }
+        .fp-question-card.fp-done-disabled .fp-textarea {
+            background: #f0f0f0;
+            color: #888;
+            border-color: #ddd;
+        }
+        .fp-question-card.fp-done-disabled .fp-option {
+            border-color: #e0e0e0 !important;
+            background: #f5f5f5 !important;
+            cursor: default;
+            color: #999;
+        }
+        .fp-question-card.fp-done-disabled .fp-option.selected {
+            border-color: #bdbdbd !important;
+            background: #eeeeee !important;
+        }
+        .fp-question-card.fp-done-disabled .fp-option.selected .fp-option-mark {
+            background: #bdbdbd !important;
+            border-color: #bdbdbd !important;
+        }
+        .fp-question-card.fp-done-disabled .fp-rating-btn {
+            border-color: #e0e0e0 !important;
+            color: #bbb !important;
+            background: #f5f5f5 !important;
+            cursor: default;
+        }
+        .fp-question-card.fp-done-disabled .fp-rating-btn.selected {
+            background: #e0e0e0 !important;
+            border-color: transparent !important;
+            color: #888 !important;
+        }
+
+        /* ===== 未作答警示 ===== */
+        .fp-question-card.unanswered-warn {
+            border-left-color: #f44336 !important;
+            animation: fpShake 0.4s ease;
+        }
+        @keyframes fpShake {
+            0%,100% { transform: translateX(0); }
+            20%      { transform: translateX(-6px); }
+            40%      { transform: translateX(6px); }
+            60%      { transform: translateX(-4px); }
+            80%      { transform: translateX(4px); }
+        }
+
+        /* ===== 自动保存提示 ===== */
+        .fp-autosave {
+            font-size: 12px;
+            color: #aaa;
+            text-align: right;
+            margin-top: 4px;
+            height: 16px;
+            transition: color 0.3s;
+        }
+        .fp-autosave.saving { color: #667eea; }
+        .fp-autosave.saved  { color: #43d787; }
+
+        /* ===== 场次选择列表 ===== */
+        .fp-session-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .fp-session-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px 24px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+            border: 2px solid #e8ecef;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .fp-session-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 20px rgba(102,126,234,0.15);
+        }
+        .fp-session-card-info h4 { margin: 0 0 6px; font-size: 16px; color: #2c3e50; }
+        .fp-session-card-info p  { margin: 0; font-size: 13px; color: #888; }
+        .fp-session-card-meta {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;
+        }
+        .fp-meta-tag {
+            font-size: 11px; padding: 2px 10px; border-radius: 10px;
+            background: #f0f2ff; color: #667eea; font-weight: 500;
+        }
+        .fp-enter-btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff; border: none; padding: 10px 20px;
+            border-radius: 10px; font-size: 14px; font-weight: 600;
+            cursor: pointer; white-space: nowrap; transition: all 0.15s;
+            flex-shrink: 0;
+        }
+        .fp-enter-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        /* ===== 批改详情页 ===== */
+        .fp-grading-page { margin-top: 0; }
+        .fp-grading-header {
+            background: linear-gradient(135deg, #43d787 0%, #2ecc71 100%);
+            color: #fff;
+            border-radius: 16px;
+            padding: 24px 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(67,215,135,0.3);
+        }
+        .fp-grading-header h2 { margin: 0 0 8px; font-size: 20px; }
+        .fp-grading-header p  { margin: 0; opacity: 0.9; font-size: 13px; }
+        .fp-score-summary {
+            display: flex; gap: 14px; flex-wrap: wrap; margin-top: 14px;
+        }
+        .fp-score-chip {
+            background: rgba(255,255,255,0.25);
+            padding: 8px 18px; border-radius: 20px;
+            font-size: 15px; font-weight: 600;
+        }
+
+        .fp-grading-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        }
+        .fp-grading-card-head {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+        }
+        .fp-result-correct {
+            background: #e8f5e9; border: 1px solid #a5d6a7;
+            border-radius: 8px; padding: 8px 14px;
+            font-size: 13px; color: #2e7d32; margin-top: 10px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .fp-result-wrong {
+            background: #ffebee; border: 1px solid #ef9a9a;
+            border-radius: 8px; padding: 8px 14px;
+            font-size: 13px; color: #c62828; margin-top: 10px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .fp-result-pending {
+            background: #fff8e1; border: 1px solid #ffe082;
+            border-radius: 8px; padding: 8px 14px;
+            font-size: 13px; color: #f57c00; margin-top: 10px;
+        }
+        .fp-answer-show {
+            background: #f7f8fc; border-radius: 8px;
+            padding: 10px 14px; font-size: 13px; color: #333;
+            margin-top: 8px; border-left: 3px solid #667eea;
+        }
+        .fp-score-row {
+            display: flex; align-items: center; gap: 10px;
+            margin-top: 10px; font-size: 13px;
+        }
+        .fp-score-badge {
+            font-size: 18px; font-weight: 700;
+            color: #667eea;
+        }
+        .fp-back-btn {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 18px; border: 1px solid #667eea;
+            border-radius: 8px; color: #667eea; font-size: 14px;
+            cursor: pointer; background: #fff; margin-bottom: 16px;
+            transition: all 0.15s;
+        }
+        .fp-back-btn:hover { background: #f0f2ff; }
+        .fp-comment-box {
+            background: #f0f2ff; border-radius: 8px;
+            padding: 8px 14px; font-size: 13px; color: #3949ab;
+            margin-top: 6px; border-left: 3px solid #667eea;
+        }
+
+        /* ===== 批改题目选项高亮 ===== */
+        .fp-option-correct {
+            border-color: #43d787 !important;
+            background: #e8f5e9 !important;
+        }
+        .fp-option-correct .fp-option-mark {
+            background: #43d787 !important;
+            border-color: #43d787 !important;
+            color: #fff !important;
+        }
+        .fp-option-correct .fp-option-prefix,
+        .fp-option-correct .fp-option-text {
+            color: #2e7d32 !important;
+            font-weight: 600;
+        }
+        .fp-option-wrong {
+            border-color: #ef9a9a !important;
+            background: #ffebee !important;
+        }
+        .fp-option-wrong .fp-option-mark {
+            background: #e53935 !important;
+            border-color: #e53935 !important;
+            color: #fff !important;
+            font-size: 11px !important;
+        }
+        .fp-option-wrong .fp-option-prefix,
+        .fp-option-wrong .fp-option-text {
+            color: #c62828 !important;
+        }
+        .fp-option-missed {
+            border-color: #ffe082 !important;
+            background: #fffde7 !important;
+        }
+        .fp-option-missed .fp-option-mark {
+            background: #f9a825 !important;
+            border-color: #f9a825 !important;
+            color: #fff !important;
+            font-size: 11px !important;
+        }
+        .fp-option-missed .fp-option-prefix,
+        .fp-option-missed .fp-option-text {
+            color: #795548 !important;
+            font-weight: 600;
+        }
+        .fp-grading-card .fp-option { cursor: default; pointer-events: none; }
+        .fp-grading-legend {
+            display: flex; gap: 14px; flex-wrap: wrap;
+            margin-bottom: 12px; font-size: 12px; color: #888;
+        }
+        .fp-legend-item { display: flex; align-items: center; gap: 5px; }
+        .fp-legend-dot {
+            width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+        }
+        @media (max-width: 600px) {
+            .fp-container { padding: 0 12px 60px; }
+            .fp-question-card { padding: 18px 16px; }
+            .fp-header { padding: 20px 18px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <h2><i class="fas fa-book"></i> SQL课程在线学习平台</h2>
+        <div class="user-info">
+            <div class="nav-links">
+                <a href="dashboard.html"><i class="fas fa-home"></i> 学习中心</a>
+                <a href="sql-practice.html"><i class="fas fa-database"></i> SQL练习</a>
+                <a href="fixed-practice.html" class="active"><i class="fas fa-chalkboard"></i> 课堂练习</a>
+                <a href="recommend.html"><i class="fas fa-edit"></i> 智能练习</a>
+                <a href="reflection.html"><i class="fas fa-clipboard-check"></i> 课程反思</a>
+                <a href="survey.html"><i class="fas fa-poll"></i> 自测报告</a>
+                <a href="analysis.html"><i class="fas fa-chart-bar"></i> 个人中心</a>
+                <a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="fp-container">
+        <!-- 内容由 JS 渲染 -->
+        <div id="fpRoot"></div>
+    </div>
+
+    <!-- 提交成功弹窗 -->
+    <div class="fp-success-overlay" id="fpSuccessOverlay">
+        <div class="fp-success-box">
+            <div class="fp-success-icon">🎉</div>
+            <div class="fp-success-title">提交成功！</div>
+            <p class="fp-success-msg">你的答案已记录，等待老师查看结果。</p>
+        </div>
+    </div>
+
+    <script src="./static/marked.min.js"></script>
+    <script src="./static/highlight.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/task-ball.js"></script>
+    <script src="js/ai-chat.js"></script>
+    <script src="./static/uuid.min.js"></script>
+    <script>
+    /* ===== 全局状态 ===== */
+    let currentUser = null;
+    let currentSession = null;
+    let answers = {};
+    let autoSaveTimers = {};
+    let submitted = false;
+    let sse = null;
+    let pageMode = 'list';   // 'list' | 'practice' | 'grading'
+
+    const PREFIX = ['A','B','C','D','E','F','G','H'];
+
+    /* ===== 工具 ===== */
+    function escHtml(str) {
+        return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+    function logout() { localStorage.clear(); location.href = 'login.html'; }
+
+    /* ===== 初始化 ===== */
+    async function init() {
+        const user = Storage.getUser();
+        if (!user) { location.href = 'login.html'; return; }
+        currentUser = user;
+        await loadOpenSessions(true);
+        connectSSE();
+    }
+
+    /* ===== 加载开放场次列表 ===== */
+    async function loadOpenSessions(autoEnterIfSingle = false) {
+        pageMode = 'list';
+        try {
+            const data = await API.request('/fixed-practice/open-sessions');
+            if (!data.success || !data.sessions || data.sessions.length === 0) {
+                renderEmpty();
+                return;
+            }
+            if (autoEnterIfSingle && data.sessions.length === 1) {
+                // 仅在首次自动加载时，只有一个场次才直接进入
+                await enterSession(data.sessions[0].id);
+            } else {
+                renderSessionPicker(data.sessions);
+            }
+        } catch(e) {
+            renderEmpty('网络错误，请刷新重试');
+        }
+    }
+
+    /* ===== 渲染场次选择列表 ===== */
+    function renderSessionPicker(sessions) {
+        let html = `<div class="fp-placeholder" style="padding:40px 20px;text-align:left">
+            <div style="text-align:center;margin-bottom:24px">
+                <div style="font-size:52px">📋</div>
+                <h3 style="font-size:20px;color:#333;margin:10px 0 6px">请选择要参加的练习</h3>
+                <p style="font-size:14px;color:#999">当前有 ${sessions.length} 个开放练习，请选择你要参加的场次</p>
+            </div>
+            <div class="fp-session-list">`;
+        sessions.forEach(s => {
+            html += `<div class="fp-session-card">
+                <div class="fp-session-card-info">
+                    <h4>${escHtml(s.title)}</h4>
+                    ${s.description ? `<p>${escHtml(s.description)}</p>` : ''}
+                    <div class="fp-session-card-meta">
+                        <span class="fp-meta-tag"><i class="fas fa-question-circle"></i> ${s.question_count||0} 题</span>
+                        <span class="fp-meta-tag" style="background:#e8f5e9;color:#2e7d32">进行中</span>
+                    </div>
+                </div>
+                <button class="fp-enter-btn" onclick="enterSession(${s.id})">
+                    <i class="fas fa-arrow-right"></i> 进入
+                </button>
+            </div>`;
+        });
+        html += `</div></div>`;
+        document.getElementById('fpRoot').innerHTML = html;
+    }
+
+    /* ===== 进入某场次练习 ===== */
+    async function enterSession(sessionId) {
+        pageMode = 'practice';
+        try {
+            const data = await API.request(`/fixed-practice/session-detail/${sessionId}`);
+            if (!data.success) { renderEmpty('场次不存在或已关闭'); return; }
+            currentSession = data.session;
+            answers = {};
+            submitted = false;
+            await loadMyAnswers();
+            renderSession();
+        } catch(e) {
+            renderEmpty('网络错误，请刷新重试');
+        }
+    }
+
+    /* ===== SSE ===== */
+    function connectSSE() {
+        if (sse) sse.close();
+        sse = new EventSource('/api/fixed-practice/events');
+        sse.onmessage = e => {
+            try {
+                const msg = JSON.parse(e.data);
+                if (msg.type === 'session_status') {
+                    const s = msg.session;
+                    if (s.status === 'active' && (s.is_enabled === 1 || s.is_enabled == null)) {
+                        // 新场次启用，刷新列表
+                        if (pageMode === 'list') loadOpenSessions();
+                    } else if (msg.type === 'session_enabled_changed') {
+                        if (pageMode === 'list') loadOpenSessions();
+                    } else if (currentSession && s.id === currentSession.id && s.status === 'closed') {
+                        currentSession = { ...currentSession, status: 'closed' };
+                        if (pageMode === 'practice') renderSession();
+                    }
+                } else if (msg.type === 'session_enabled_changed') {
+                    if (pageMode === 'list') loadOpenSessions();
+                }
+            } catch(_) {}
+        };
+        sse.onerror = () => setTimeout(connectSSE, 5000);
+    }
+
+    /* ===== 加载已有答案 ===== */
+    async function loadMyAnswers() {
+        if (!currentSession) return;
+        try {
+            const data = await API.request(`/fixed-practice/my-answers/${currentSession.id}?student_id=${currentUser.student_id}`);
+            if (data.success) {
+                data.answers.forEach(a => {
+                    if (a.answer_text)    answers[a.question_id] = a.answer_text;
+                    if (a.rating_value != null) answers[a.question_id] = a.rating_value;
+                    if (a.answer_options) answers[a.question_id] = a.answer_options;
+                });
+                submitted = data.submitted || false;
+            }
+        } catch(_) {}
+    }
+
+    /* ===== 渲染空状态 ===== */
+    function renderEmpty(msg) {
+        document.getElementById('fpRoot').innerHTML = `
+            <div class="fp-placeholder">
+                <div class="ph-icon">📋</div>
+                <h3>${msg || '暂无课堂练习'}</h3>
+                <p>等待老师发布练习题目，请保持页面开启…</p>
+            </div>`;
+    }
+
+    /* ===== 渲染场次答题页 ===== */
+    function renderSession() {
+        const s = currentSession;
+        const total = s.questions.length;
+        const done  = s.questions.filter(q => {
+            const v = answers[q.id];
+            return v != null && v !== '' && !(Array.isArray(v) && v.length === 0);
+        }).length;
+        const pct   = total ? Math.round(done / total * 100) : 0;
+        const closed = s.status === 'closed';
+        const alreadySubmitted = submitted;
+        const disableInput = closed || alreadySubmitted;
+
+        let html = '';
+
+        // 返回按钮（多场次时才显示）
+        html += `<button class="fp-back-btn" onclick="loadOpenSessions()">
+            <i class="fas fa-arrow-left"></i> 返回场次列表
+        </button>`;
+
+        if (closed) {
+            html += `<div class="fp-closed-banner"><i class="fas fa-lock"></i> 本次练习已关闭，不再接受提交。</div>`;
+        }
+        if (alreadySubmitted) {
+            html += `<div class="fp-submitted-banner">
+                <i class="fas fa-check-circle"></i> 你已成功提交本次练习，答题区域已锁定。
+                <button onclick="viewGrading(${s.id})" style="margin-left:auto;padding:5px 14px;border:1px solid #2e7d32;border-radius:6px;background:#fff;color:#2e7d32;font-size:13px;cursor:pointer;white-space:nowrap">
+                    <i class="fas fa-star"></i> 查看批改结果
+                </button>
+            </div>`;
+        }
+
+        html += `
+        <div class="fp-header">
+            <div class="fp-badge">📚 课堂练习</div>
+            <h2>${escHtml(s.title)}</h2>
+            ${s.description ? `<p>${escHtml(s.description)}</p>` : ''}
+            <div class="fp-progress-bar">
+                <div class="fp-progress-fill" style="width:${pct}%"></div>
+            </div>
+        </div>`;
+
+        s.questions.forEach((q, idx) => {
+            const isAnswered = answers[q.id] != null && answers[q.id] !== '' &&
+                               !(Array.isArray(answers[q.id]) && answers[q.id].length === 0);
+            const cardClass = [
+                'fp-question-card',
+                isAnswered ? 'answered' : '',
+                alreadySubmitted ? 'fp-done-disabled' : ''
+            ].filter(Boolean).join(' ');
+            html += `<div class="${cardClass}" id="fpCard_${q.id}">
+                <div class="fp-q-meta">
+                    <div class="fp-q-num">${idx + 1}</div>
+                    <span class="fp-q-type-tag ${typeClass(q.question_type)}">${typeName(q.question_type)}</span>
+                    ${q.required ? '<span class="fp-q-required">* 必填</span>' : ''}
+                    ${q.max_score ? `<span style="font-size:11px;color:#888;margin-left:auto">${q.max_score} 分</span>` : ''}
+                </div>
+                <div class="fp-q-text">${escHtml(q.question_text)}</div>
+                ${renderInput(q, disableInput)}
+                <div class="fp-autosave" id="fpSave_${q.id}"></div>
+            </div>`;
+        });
+
+        if (!closed) {
+            html += `
+            <div class="fp-submit-area">
+                <div class="fp-progress-text" id="fpProgressText">已完成 ${done} / ${total} 题</div>
+                <button class="fp-submit-btn" id="fpSubmitBtn" onclick="submitAll()" ${alreadySubmitted ? 'disabled' : ''}>
+                    ${alreadySubmitted ? '<i class="fas fa-check"></i> 已提交' : '<i class="fas fa-paper-plane"></i> 提交答案'}
+                </button>
+            </div>`;
+        }
+
+        document.getElementById('fpRoot').innerHTML = html;
+        bindInputEvents(s.questions, disableInput);
+        restoreAnswers(s.questions);
+    }
+
+    function typeClass(t) {
+        return { text:'text', single_choice:'single', multiple_choice:'multiple', rating:'rating' }[t] || 'text';
+    }
+    function typeName(t) {
+        return { text:'简答题', single_choice:'单选题', multiple_choice:'多选题', rating:'评分题' }[t] || '题目';
+    }
+
+    /* ===== 渲染输入控件 ===== */
+    function renderInput(q, disabled) {
+        if (q.question_type === 'text') {
+            return `<textarea class="fp-textarea" id="fpAns_${q.id}" placeholder="请在此输入你的回答…"
+                ${disabled ? 'disabled' : ''}></textarea>`;
+        }
+        if (q.question_type === 'single_choice') {
+            const opts = q.options || [];
+            return `<div class="fp-options" id="fpAns_${q.id}">
+                ${opts.map((o,i) => `
+                <div class="fp-option" data-val="${PREFIX[i]}" data-text="${escHtml(o)}" onclick="${disabled?'':(`toggleSingle(${q.id}, this)`)}">
+                    <div class="fp-option-mark">✓</div>
+                    <span class="fp-option-prefix">${PREFIX[i]}.</span>
+                    <span class="fp-option-text">${escHtml(o)}</span>
+                </div>`).join('')}
+            </div>`;
+        }
+        if (q.question_type === 'multiple_choice') {
+            const opts = q.options || [];
+            return `<div class="fp-options" id="fpAns_${q.id}">
+                ${opts.map((o,i) => `
+                <div class="fp-option multi" data-val="${PREFIX[i]}" data-text="${escHtml(o)}" onclick="${disabled?'':(`toggleMulti(${q.id}, this)`)}">
+                    <div class="fp-option-mark">✓</div>
+                    <span class="fp-option-prefix">${PREFIX[i]}.</span>
+                    <span class="fp-option-text">${escHtml(o)}</span>
+                </div>`).join('')}
+            </div>`;
+        }
+        if (q.question_type === 'rating') {
+            const opts = q.options || ['1','2','3','4','5'];
+            const min = opts[0], max = opts[opts.length-1];
+            return `
+            <div>
+                <div class="fp-rating" id="fpAns_${q.id}">
+                    ${opts.map(o => `<button class="fp-rating-btn" data-val="${escHtml(o)}"
+                        onclick="${disabled?'':(`selectRating(${q.id}, this)`)}">${escHtml(o)}</button>`).join('')}
+                </div>
+                <div class="fp-rating-labels"><span>${escHtml(min)}</span><span>${escHtml(max)}</span></div>
+            </div>`;
+        }
+        return '';
+    }
+
+    /* ===== 绑定文本题自动保存 ===== */
+    function bindInputEvents(questions, disabled) {
+        if (disabled) return;
+        questions.filter(q => q.question_type === 'text').forEach(q => {
+            const ta = document.getElementById(`fpAns_${q.id}`);
+            if (!ta) return;
+            ta.addEventListener('input', () => {
+                answers[q.id] = ta.value;
+                updateProgress(questions);
+                updateCardState(q.id);
+                triggerAutoSave(q);
+            });
+        });
+    }
+
+    /* ===== 恢复已有答案 ===== */
+    function restoreAnswers(questions) {
+        questions.forEach(q => {
+            const val = answers[q.id];
+            if (val == null) return;
+            if (q.question_type === 'text') {
+                const ta = document.getElementById(`fpAns_${q.id}`);
+                if (ta) ta.value = val;
+            } else if (q.question_type === 'single_choice') {
+                document.querySelectorAll(`#fpAns_${q.id} .fp-option`).forEach(el => {
+                    if (el.dataset.val === val) el.classList.add('selected');
+                });
+            } else if (q.question_type === 'multiple_choice') {
+                const arr = Array.isArray(val) ? val : [];
+                document.querySelectorAll(`#fpAns_${q.id} .fp-option`).forEach(el => {
+                    if (arr.includes(el.dataset.val)) el.classList.add('selected');
+                });
+            } else if (q.question_type === 'rating') {
+                document.querySelectorAll(`#fpAns_${q.id} .fp-rating-btn`).forEach(btn => {
+                    if (String(btn.dataset.val) === String(val)) btn.classList.add('selected');
+                });
+            }
+        });
+    }
+
+    /* ===== 交互函数 ===== */
+    function toggleSingle(qid, el) {
+        document.querySelectorAll(`#fpAns_${qid} .fp-option`).forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+        answers[qid] = el.dataset.val;
+        saveAnswer(qid);
+        updateProgress(currentSession.questions);
+        updateCardState(qid);
+    }
+    function toggleMulti(qid, el) {
+        el.classList.toggle('selected');
+        const selected = [...document.querySelectorAll(`#fpAns_${qid} .fp-option.selected`)].map(o => o.dataset.val);
+        answers[qid] = selected.length ? selected : null;
+        saveAnswer(qid);
+        updateProgress(currentSession.questions);
+        updateCardState(qid);
+    }
+    function selectRating(qid, btn) {
+        document.querySelectorAll(`#fpAns_${qid} .fp-rating-btn`).forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        answers[qid] = parseInt(btn.dataset.val);
+        saveAnswer(qid);
+        updateProgress(currentSession.questions);
+        updateCardState(qid);
+    }
+
+    /* ===== 自动保存 ===== */
+    function triggerAutoSave(q) {
+        clearTimeout(autoSaveTimers[q.id]);
+        const el = document.getElementById(`fpSave_${q.id}`);
+        if (el) { el.textContent = '保存中…'; el.className = 'fp-autosave saving'; }
+        autoSaveTimers[q.id] = setTimeout(() => saveAnswer(q.id, true), 800);
+    }
+
+    async function saveAnswer(qid, showFeedback = false) {
+        if (!currentSession || submitted) return;
+        const q = currentSession.questions.find(q => q.id === qid);
+        if (!q) return;
+        const val = answers[qid];
+        const body = { session_id: currentSession.id, question_id: qid, student_id: currentUser.student_id };
+        if (q.question_type === 'text')          body.answer_text = val || '';
+        else if (q.question_type === 'rating')    body.rating_value = val;
+        else                                       body.answer_options = Array.isArray(val) ? val : (val ? [val] : []);
+        try {
+            await API.request('/fixed-practice/answer', { method: 'POST', body: JSON.stringify(body) });
+            if (showFeedback) {
+                const el = document.getElementById(`fpSave_${qid}`);
+                if (el) { el.textContent = '已自动保存'; el.className = 'fp-autosave saved'; }
+            }
+        } catch(_) {
+            if (showFeedback) {
+                const el = document.getElementById(`fpSave_${qid}`);
+                if (el) { el.textContent = '保存失败'; el.className = 'fp-autosave'; }
+            }
+        }
+    }
+
+    /* ===== 进度更新 ===== */
+    function updateProgress(questions) {
+        if (!questions) return;
+        const done = questions.filter(q => {
+            const v = answers[q.id];
+            return v != null && v !== '' && !(Array.isArray(v) && v.length === 0);
+        }).length;
+        const pct = questions.length ? Math.round(done / questions.length * 100) : 0;
+        const fill = document.querySelector('.fp-progress-fill');
+        if (fill) fill.style.width = pct + '%';
+        const pt = document.getElementById('fpProgressText');
+        if (pt) pt.textContent = `已完成 ${done} / ${questions.length} 题`;
+    }
+    function updateCardState(qid) {
+        const card = document.getElementById(`fpCard_${qid}`);
+        if (!card) return;
+        const val = answers[qid];
+        card.classList.toggle('answered', val != null && val !== '' && !(Array.isArray(val) && val.length === 0));
+    }
+
+    /* ===== 全部提交 ===== */
+    async function submitAll() {
+        if (!currentSession || submitted) return;
+        const qs = currentSession.questions;
+        const missing = qs.filter(q => {
+            const v = answers[q.id];
+            return v == null || v === '' || (Array.isArray(v) && v.length === 0);
+        });
+        if (missing.length > 0) {
+            missing.forEach(q => {
+                const card = document.getElementById(`fpCard_${q.id}`);
+                if (card) {
+                    card.classList.add('unanswered-warn');
+                    setTimeout(() => card.classList.remove('unanswered-warn'), 1500);
+                }
+            });
+            const firstCard = document.getElementById(`fpCard_${missing[0].id}`);
+            if (firstCard) firstCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const pt = document.getElementById('fpProgressText');
+            if (pt) {
+                pt.innerHTML = `<span style="color:#f44336"><i class="fas fa-exclamation-circle"></i> 还有 ${missing.length} 题未作答</span>`;
+                setTimeout(() => { if (pt) { const done = qs.filter(q => { const v = answers[q.id]; return v != null && v !== '' && !(Array.isArray(v) && v.length === 0); }).length; pt.textContent = `已完成 ${done} / ${qs.length} 题`; } }, 3000);
+            }
+            return;
+        }
+        const btn = document.getElementById('fpSubmitBtn');
+        if (btn) { btn.disabled = true; btn.textContent = '提交中…'; }
+        for (const q of qs) { await saveAnswer(q.id); }
+        try {
+            await API.request('/fixed-practice/submit-all', {
+                method: 'POST',
+                body: JSON.stringify({ session_id: currentSession.id, student_id: currentUser.student_id })
+            });
+        } catch(_) {}
+        submitted = true;
+        document.getElementById('fpSuccessOverlay').classList.add('show');
+        setTimeout(() => {
+            document.getElementById('fpSuccessOverlay').classList.remove('show');
+            renderSession();
+        }, 3000);
+    }
+
+    /* ===== 查看批改结果 ===== */
+    async function viewGrading(sessionId) {
+        pageMode = 'grading';
+        document.getElementById('fpRoot').innerHTML = `<div style="text-align:center;padding:60px;color:#bbb">加载批改结果中…</div>`;
+        try {
+            const data = await API.request(`/fixed-practice/my-grading/${sessionId}?student_id=${currentUser.student_id}`);
+            if (!data.success) { renderEmpty('暂无批改结果'); return; }
+            renderGradingResult(data);
+        } catch(e) {
+            renderEmpty('加载失败，请重试');
+        }
+    }
+
+    function renderGradingResult(data) {
+        const { session, questions, answers: myAnswers, gradings, summary } = data;
+
+        // 建立答案和批改的索引
+        const answerMap = {};
+        myAnswers.forEach(a => { answerMap[a.question_id] = a; });
+        const gradingMap = {};
+        gradings.forEach(g => { gradingMap[g.question_id] = g; });
+
+        let html = `<button class="fp-back-btn" onclick="enterSession(${session.id})">
+            <i class="fas fa-arrow-left"></i> 返回答题
+        </button>
+
+        <div class="fp-grading-header">
+            <h2><i class="fas fa-star"></i> 批改结果 · ${escHtml(session.title)}</h2>
+            <p>批改完成 ${summary.gradedCount} / ${summary.totalQuestions} 题</p>
+            <div class="fp-score-summary">
+                <div class="fp-score-chip">得分 ${summary.totalScore} / ${summary.totalMaxScore}</div>
+                ${summary.gradedCount < summary.totalQuestions
+                    ? `<div class="fp-score-chip" style="background:rgba(255,200,0,0.3)">⏳ 仍有 ${summary.totalQuestions - summary.gradedCount} 题待批改</div>`
+                    : '<div class="fp-score-chip">✅ 全部批改完成</div>'
+                }
+            </div>
+        </div>`;
+
+        questions.forEach((q, idx) => {
+            const ans = answerMap[q.id];
+            const grade = gradingMap[q.id];
+            const isChoice = q.question_type === 'single_choice' || q.question_type === 'multiple_choice';
+
+            // 解析学生答案（选项字母数组）
+            let studentLetters = [];
+            if (ans) {
+                if (isChoice) {
+                    const raw = ans.answer_options;
+                    studentLetters = Array.isArray(raw) ? raw.map(String) : (raw ? [String(raw)] : []);
+                }
+            }
+
+            // 解析正确答案（选项字母数组）
+            let correctLetters = [];
+            if (q.correct_answer) {
+                const ca = Array.isArray(q.correct_answer) ? q.correct_answer : [q.correct_answer];
+                correctLetters = ca.map(String);
+            }
+
+            // 批改状态
+            let resultHtml = '';
+            if (grade && grade.score != null) {
+                // 选择题且有正确答案：直接用答案比较判断对错，不依赖分值
+                let isCorrectByAnswer = null;
+                if (isChoice && correctLetters.length > 0) {
+                    const cSet = new Set(correctLetters.map(String));
+                    const sSet = new Set(studentLetters.map(String));
+                    isCorrectByAnswer = cSet.size === sSet.size && [...cSet].every(v => sSet.has(v));
+                }
+
+                if (isCorrectByAnswer === true) {
+                    const scoreStr = (q.max_score || 0) > 0 ? `得 ${grade.score} 分` : '答对';
+                    resultHtml += `<div class="fp-result-correct">✅ 正确（${scoreStr}）</div>`;
+                } else if (isCorrectByAnswer === false) {
+                    const scoreStr = (q.max_score || 0) > 0 ? `得 ${grade.score} 分` : '答错';
+                    resultHtml += `<div class="fp-result-wrong">❌ 错误（${scoreStr}）</div>`;
+                } else {
+                    // 非选择题或无正确答案：用 score 判断
+                    const maxScore = q.max_score || 0;
+                    const isFullScore = maxScore > 0 && grade.score >= maxScore;
+                    const isPartial   = grade.score > 0 && (!isFullScore);
+                    if (isFullScore) {
+                        resultHtml += `<div class="fp-result-correct">✅ 正确（得 ${grade.score} 分）</div>`;
+                    } else if (isPartial) {
+                        resultHtml += `<div class="fp-result-wrong" style="background:#fff8e1;border-color:#ffe082;color:#f57c00">📝 部分正确（得 ${grade.score} / ${maxScore} 分）</div>`;
+                    } else if (maxScore > 0) {
+                        resultHtml += `<div class="fp-result-wrong">❌ 错误（得 ${grade.score} 分）</div>`;
+                    } else {
+                        resultHtml += `<div class="fp-result-correct" style="background:#f0f2ff;border-color:#c5cae9;color:#3949ab">📋 已批改（${grade.score} 分）</div>`;
+                    }
+                }
+                if (grade.comment) {
+                    resultHtml += `<div class="fp-comment-box"><i class="fas fa-comment-alt"></i> 教师评语：${escHtml(grade.comment)}</div>`;
+                }
+            } else {
+                resultHtml += `<div class="fp-result-pending">⏳ 待批改</div>`;
+            }
+
+            // 构建题目内容
+            let bodyHtml = `<div class="fp-q-text">${escHtml(q.question_text)}</div>`;
+
+            if (isChoice && q.options && q.options.length > 0) {
+                // 选择题：在原选项上标注正确/错误
+                const hasCorrect = correctLetters.length > 0;
+                const correctSet = new Set(correctLetters);
+                const studentSet = new Set(studentLetters);
+
+                if (hasCorrect) {
+                    bodyHtml += `<div class="fp-grading-legend">
+                        <span class="fp-legend-item"><span class="fp-legend-dot" style="background:#43d787"></span>正确选项</span>
+                        <span class="fp-legend-item"><span class="fp-legend-dot" style="background:#e53935"></span>选错了</span>
+                        <span class="fp-legend-item"><span class="fp-legend-dot" style="background:#f9a825"></span>漏选了</span>
+                    </div>`;
+                }
+
+                bodyHtml += `<div class="fp-options">`;
+                q.options.forEach((o, i) => {
+                    const letter = PREFIX[i];
+                    const isStudentSelected = studentSet.has(letter);
+                    const isCorrectOption   = correctSet.has(letter);
+
+                    let extraClass = '';
+                    let markIcon   = '';
+
+                    if (hasCorrect) {
+                        if (isCorrectOption && isStudentSelected) {
+                            // 选对了
+                            extraClass = 'fp-option-correct selected';
+                            markIcon   = '✓';
+                        } else if (!isCorrectOption && isStudentSelected) {
+                            // 选错了
+                            extraClass = 'fp-option-wrong selected';
+                            markIcon   = '✗';
+                        } else if (isCorrectOption && !isStudentSelected) {
+                            // 漏选了（正确答案但没选）
+                            extraClass = 'fp-option-missed';
+                            markIcon   = '!';
+                        } else {
+                            // 既不是正确答案也没有选
+                            markIcon = '';
+                        }
+                    } else {
+                        // 没有正确答案，仅标注已选
+                        if (isStudentSelected) {
+                            extraClass = 'selected';
+                            markIcon   = '✓';
+                        }
+                    }
+
+                    bodyHtml += `<div class="fp-option ${extraClass}">
+                        <div class="fp-option-mark">${markIcon}</div>
+                        <span class="fp-option-prefix">${letter}.</span>
+                        <span class="fp-option-text">${escHtml(o)}</span>
+                    </div>`;
+                });
+                bodyHtml += `</div>`;
+
+            } else {
+                // 非选择题：分别展示我的答案 和 正确答案
+                let myAnsDisplay = '<span style="color:#bbb">未作答</span>';
+                if (ans) {
+                    if (q.question_type === 'text') {
+                        myAnsDisplay = escHtml(ans.answer_text || '');
+                    } else if (q.question_type === 'rating') {
+                        myAnsDisplay = `${ans.rating_value ?? '—'} 分`;
+                    } else {
+                        myAnsDisplay = escHtml(studentLetters.join(', ')) || '<span style="color:#bbb">未作答</span>';
+                    }
+                }
+                bodyHtml += `<div class="fp-answer-show">
+                    <strong style="color:#667eea">我的答案：</strong>${myAnsDisplay}
+                </div>`;
+
+                if (correctLetters.length > 0) {
+                    bodyHtml += `<div class="fp-answer-show" style="border-left-color:#43d787">
+                        <strong style="color:#2e7d32">正确答案：</strong>${escHtml(correctLetters.join('、'))}
+                    </div>`;
+                } else if (q.correct_answer) {
+                    bodyHtml += `<div class="fp-answer-show" style="border-left-color:#43d787">
+                        <strong style="color:#2e7d32">正确答案：</strong>${escHtml(Array.isArray(q.correct_answer) ? q.correct_answer.join('、') : q.correct_answer)}
+                    </div>`;
+                }
+            }
+
+            html += `<div class="fp-grading-card">
+                <div class="fp-grading-card-head">
+                    <div class="fp-q-num">${idx + 1}</div>
+                    <span class="fp-q-type-tag ${typeClass(q.question_type)}">${typeName(q.question_type)}</span>
+                    ${q.max_score ? `<span style="font-size:12px;color:#888;margin-left:auto">${q.max_score} 分</span>` : ''}
+                </div>
+                ${bodyHtml}
+                ${resultHtml}
+            </div>`;
+        });
+
+        document.getElementById('fpRoot').innerHTML = html;
+    }
+
+    /* ===== 启动 ===== */
+    document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

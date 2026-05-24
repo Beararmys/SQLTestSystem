@@ -1,0 +1,905 @@
+/* ==========================================
+   科技风格主题 - 现代科技风+科幻风混合
+   配色：蓝紫渐变 + 霓虹色彩 + 毛玻璃
+   ========================================== */
+
+:root {
+    /* 主色调 */
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --secondary-gradient: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+    --dark-gradient: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    --neon-blue: #00f3ff;
+    --neon-purple: #b537ff;
+    --neon-pink: #ff006e;
+    --cyber-green: #00ff9f;
+    
+    /* 背景色 */
+    --bg-dark: #cdd0df;
+    --bg-darker: #ffffff;
+    --bg-card: rgba(15, 23, 42, 0.8);
+    --bg-glass: rgba(255, 255, 255, 0.05);
+    
+    /* 文字颜色 */
+    --text-primary: #ffffff;
+    --text-secondary: #a5b4fc;
+    --text-muted: #6b7280;
+    
+    /* 阴影和发光 */
+    --glow-blue: 0 0 20px rgba(0, 243, 255, 0.5);
+    --glow-purple: 0 0 20px rgba(181, 55, 255, 0.5);
+    --glow-pink: 0 0 20px rgba(255, 0, 110, 0.5);
+    --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================
+   全局样式重置
+   ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    background: var(--bg-darker);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    /* 底部安全区域，防止被手机浏览器导航栏遮挡 */
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 动态网格背景 */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        linear-gradient(rgba(102, 126, 234, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(102, 126, 234, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+    pointer-events: none;
+    z-index: 1;
+    animation: gridMove 20s linear infinite;
+}
+
+@keyframes gridMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+}
+
+/* 渐变光效背景 */
+body::after {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 50% 50%, rgba(102, 126, 234, 0.15) 0%, transparent 50%);
+    animation: rotateGlow 30s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes rotateGlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 确保内容在背景之上 */
+.container,
+.login-container,
+.teacher-login-container,
+.dashboard-container,
+.exam-container {
+    position: relative;
+    z-index: 2;
+}
+
+/* ==========================================
+   粒子背景容器
+   ========================================== */
+#particles-js {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* ==========================================
+   毛玻璃卡片样式
+   ========================================== */
+.glass-card {
+    background: var(--bg-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: var(--glow-blue), var(--shadow-lg);
+    border-color: rgba(0, 243, 255, 0.3);
+}
+
+/* ==========================================
+   登录框样式
+   ========================================== */
+.login-container,
+.teacher-login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    animation: fadeIn 1s ease-out;
+}
+
+.login-box,
+.teacher-login-box {
+    background: var(--bg-card);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    padding: 50px 40px;
+    border-radius: 25px;
+    box-shadow: var(--shadow-lg), var(--glow-purple);
+    width: 100%;
+    max-width: 450px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    animation: slideUp 0.8s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 登录框顶部光效 */
+.login-box::before,
+.teacher-login-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+    animation: scanLine 3s linear infinite;
+}
+
+@keyframes scanLine {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.login-box h1,
+.teacher-login-box h1 {
+    text-align: center;
+    margin-bottom: 35px;
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 32px;
+    font-weight: 700;
+    text-shadow: var(--glow-blue);
+    animation: textGlow 2s ease-in-out infinite;
+}
+
+@keyframes textGlow {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.3); }
+}
+
+/* ==========================================
+   表单样式
+   ========================================== */
+.form-group {
+    margin-bottom: 25px;
+    animation: fadeInUp 0.6s ease-out backwards;
+}
+
+.form-group:nth-child(1) { animation-delay: 0.1s; }
+.form-group:nth-child(2) { animation-delay: 0.2s; }
+.form-group:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px 20px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 12px;
+    font-size: 16px;
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    outline: none;
+}
+
+.form-group input::placeholder {
+    color: var(--text-muted);
+}
+
+.form-group input:focus {
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+    background: rgba(15, 23, 42, 0.8);
+    transform: translateY(-2px);
+}
+
+/* ==========================================
+   按钮样式
+   ========================================== */
+.btn {
+    width: 100%;
+    padding: 15px 30px;
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--glow-blue), 0 10px 30px rgba(102, 126, 234, 0.6);
+}
+
+.btn:active {
+    transform: translateY(-1px);
+}
+
+.btn:disabled {
+    background: rgba(107, 114, 128, 0.5);
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.btn-secondary {
+    background: rgba(108, 117, 125, 0.3);
+    border: 2px solid rgba(168, 237, 234, 0.3);
+}
+
+.btn-secondary:hover {
+    background: rgba(108, 117, 125, 0.5);
+    box-shadow: 0 0 15px rgba(168, 237, 234, 0.4);
+}
+
+.btn-success {
+    background: linear-gradient(135deg, #00ff9f 0%, #00b8d4 100%);
+}
+
+.btn-success:hover {
+    box-shadow: 0 0 20px rgba(0, 255, 159, 0.5);
+}
+
+/* ==========================================
+   导航栏样式
+   ========================================== */
+.navbar {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    padding: 20px 30px;
+    /* 适配 iPhone 刘海/灵动岛安全区域 */
+    padding-top: max(20px, calc(20px + env(safe-area-inset-top)));
+    box-shadow: var(--shadow-lg);
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(102, 126, 234, 0.2);
+    position: relative;
+    animation: slideDown 0.8s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.navbar::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--neon-blue), var(--neon-purple), transparent);
+}
+
+.navbar h2 {
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 700;
+}
+
+.navbar .nav-links a {
+    text-decoration: none;
+    color: var(--text-secondary);
+    padding: 10px 18px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    position: relative;
+    font-weight: 500;
+}
+
+.navbar .nav-links a::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: var(--neon-blue);
+    transform: translateX(-50%);
+    transition: width 0.3s ease;
+}
+
+.navbar .nav-links a:hover {
+    color: var(--neon-blue);
+    background: rgba(0, 243, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+.navbar .nav-links a:hover::before {
+    width: 80%;
+}
+
+.navbar .nav-links a.active {
+    color: var(--neon-blue);
+    background: rgba(0, 243, 255, 0.15);
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.3);
+}
+
+/* ==========================================
+   卡片样式
+   ========================================== */
+.analysis-card,
+.recommend-card,
+.sidebar,
+.main-content,
+.exam-left-panel,
+.exam-right-panel {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 25px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    animation: fadeIn 0.8s ease-out backwards;
+}
+
+.analysis-card:hover,
+.recommend-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--glow-purple), var(--shadow-lg);
+    border-color: rgba(181, 55, 255, 0.4);
+}
+
+.analysis-card h3,
+.recommend-card h3 {
+    background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+    font-weight: 700;
+    position: relative;
+    padding-bottom: 12px;
+}
+
+.analysis-card h3::after,
+.recommend-card h3::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--neon-blue), transparent);
+    border-radius: 3px;
+}
+
+/* ==========================================
+   表格样式
+   ========================================== */
+.data-table,
+.leaderboard-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 15px;
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 12px;
+    overflow: hidden;
+    animation: fadeIn 1s ease-out;
+}
+
+.data-table th,
+.leaderboard-table th {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
+    color: var(--neon-blue);
+    padding: 15px;
+    text-align: left;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-size: 13px;
+    border-bottom: 2px solid rgba(0, 243, 255, 0.3);
+}
+
+.data-table td,
+.leaderboard-table td {
+    padding: 12px 15px;
+    border-bottom: 1px solid rgba(102, 126, 234, 0.1);
+    color: var(--text-secondary);
+    transition: all 0.3s ease;
+}
+
+.data-table tbody tr:hover,
+.leaderboard-table tr:hover {
+    background: rgba(0, 243, 255, 0.05);
+    transform: scale(1.01);
+}
+
+/* ==========================================
+   输入框和编辑器
+   ========================================== */
+.sql-editor,
+.text-answer {
+    width: 100%;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 12px;
+    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    font-size: 14px;
+    color: var(--text-primary);
+    resize: vertical;
+    transition: all 0.3s ease;
+    line-height: 1.6;
+}
+
+.sql-editor:focus,
+.text-answer:focus {
+    outline: none;
+    border-color: var(--neon-blue);
+    box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+    background: rgba(15, 23, 42, 0.95);
+}
+
+/* ==========================================
+   选项样式
+   ========================================== */
+.option-item {
+    margin-bottom: 15px;
+    padding: 18px 20px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 12px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.option-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.1), transparent);
+    transition: left 0.5s ease;
+}
+
+.option-item:hover::before {
+    left: 100%;
+}
+
+.option-item:hover {
+    border-color: var(--neon-blue);
+    background: rgba(0, 243, 255, 0.05);
+    transform: translateX(5px);
+}
+
+.option-item.selected {
+    border-color: var(--neon-blue);
+    background: rgba(0, 243, 255, 0.15);
+    box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+}
+
+.option-item.correct {
+    border-color: var(--cyber-green);
+    background: rgba(0, 255, 159, 0.15);
+    box-shadow: 0 0 15px rgba(0, 255, 159, 0.3);
+}
+
+.option-item.incorrect {
+    border-color: var(--neon-pink);
+    background: rgba(255, 0, 110, 0.15);
+    box-shadow: 0 0 15px rgba(255, 0, 110, 0.3);
+}
+
+/* ==========================================
+   消息提示样式
+   ========================================== */
+.error-message {
+    color: var(--neon-pink);
+    padding: 12px 20px;
+    background: rgba(255, 0, 110, 0.1);
+    border: 1px solid rgba(255, 0, 110, 0.3);
+    border-radius: 10px;
+    margin-top: 15px;
+    text-align: center;
+    animation: shake 0.5s ease;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+}
+
+.success-message {
+    color: var(--cyber-green);
+    padding: 12px 20px;
+    background: rgba(0, 255, 159, 0.1);
+    border: 1px solid rgba(0, 255, 159, 0.3);
+    border-radius: 10px;
+    margin-top: 15px;
+    text-align: center;
+    animation: pulse 1s ease;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.result-box.success {
+    background: rgba(0, 255, 159, 0.1);
+    border: 2px solid rgba(0, 255, 159, 0.3);
+    color: var(--cyber-green);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(0, 255, 159, 0.2);
+}
+
+.result-box.error {
+    background: rgba(255, 0, 110, 0.1);
+    border: 2px solid rgba(255, 0, 110, 0.3);
+    color: var(--neon-pink);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(255, 0, 110, 0.2);
+}
+
+/* ==========================================
+   进度条样式
+   ========================================== */
+.progress-bar {
+    height: 10px;
+    background: rgba(15, 23, 42, 0.8);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    border-radius: 10px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+}
+
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+/* ==========================================
+   加载动画
+   ========================================== */
+.loading {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+    font-size: 18px;
+}
+
+.loading i {
+    color: var(--neon-blue);
+    filter: drop-shadow(var(--glow-blue));
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   页面入场动画
+   ========================================== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   响应式设计
+   ========================================== */
+@media (max-width: 1024px) {
+    .exam-container {
+        flex-direction: column;
+        height: auto;
+    }
+    
+    .exam-left-panel,
+    .exam-right-panel {
+        height: auto;
+        min-height: 400px;
+    }
+    
+    .dashboard-container {
+        flex-direction: column;
+        height: auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 12px;
+        padding-top: max(8px, calc(8px + env(safe-area-inset-top)));
+        margin-bottom: 15px;
+        align-items: center;
+    }
+
+    .navbar h2 {
+        font-size: 0.95rem;
+        flex: 0 0 auto;
+    }
+
+    .navbar .user-info {
+        gap: 6px;
+        font-size: 0.8rem;
+    }
+    
+    .navbar .nav-links {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 4px;
+        width: 100%;
+    }
+
+    .navbar .nav-links a {
+        padding: 5px 10px;
+        font-size: 0.78rem;
+        border-radius: 6px;
+    }
+    
+    .login-box,
+    .teacher-login-box {
+        padding: 30px 25px;
+    }
+    
+    body::before {
+        background-size: 30px 30px;
+    }
+
+    /* 防止 iOS 聚焦时自动缩放页面（font-size < 16px 会触发） */
+    .sql-editor,
+    .text-answer,
+    textarea,
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    select {
+        font-size: 16px !important;
+    }
+
+    /* CodeMirror 内部 textarea 同样处理 */
+    .CodeMirror textarea,
+    .CodeMirror-code {
+        font-size: 16px !important;
+    }
+}
+
+/* ==========================================
+   滚动条样式
+   ========================================== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.5);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--neon-blue), var(--neon-purple));
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--neon-purple), var(--neon-blue));
+}
+
+/* ==========================================
+   特殊效果：霓虹边框
+   ========================================== */
+.neon-border {
+    position: relative;
+    border: 2px solid transparent;
+    background: linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+                linear-gradient(135deg, var(--neon-blue), var(--neon-purple)) border-box;
+    animation: neonPulse 3s ease-in-out infinite;
+}
+
+@keyframes neonPulse {
+    0%, 100% { 
+        box-shadow: 0 0 5px rgba(0, 243, 255, 0.5),
+                    0 0 10px rgba(0, 243, 255, 0.3);
+    }
+    50% { 
+        box-shadow: 0 0 20px rgba(181, 55, 255, 0.6),
+                    0 0 30px rgba(181, 55, 255, 0.4);
+    }
+}
+
+/* ==========================================
+   数据可视化增强
+   ========================================== */
+.heatmap-bar {
+    height: 25px;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    border-radius: 5px;
+    margin-top: 8px;
+    box-shadow: 0 0 10px rgba(0, 243, 255, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.heatmap-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    animation: barShimmer 2s infinite;
+}
+
+@keyframes barShimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+/* ==========================================
+   容器布局
+   ========================================== */
+.container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ==========================================
+   章节树样式
+   ========================================== */
+.chapter-item {
+    color: var(--text-secondary);
+    transition: all 0.3s ease;
+}
+
+.chapter-item:hover {
+    color: var(--neon-blue) !important;
+    background: rgba(0, 243, 255, 0.1) !important;
+    border-left: 3px solid var(--neon-blue);
+    padding-left: 15px !important;
+}

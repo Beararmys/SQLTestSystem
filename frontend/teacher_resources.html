@@ -1,0 +1,1389 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>学习资源管理 - SQL课程在线答题平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tech-style.css">
+    <link rel="stylesheet" href="./static/all.min.css">
+    <!-- Sortable.js不需要单独的CSS，使用内置样式 -->
+    <style>
+        /* 教师管理页面特定样式 */
+        .teacher-container {
+            padding: 20px;
+        }
+
+        .teacher-header {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .teacher-header h2 {
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .teacher-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-teacher {
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-teacher:hover {
+            background: #5568d3;
+        }
+
+        .btn-teacher.success {
+            background: #27ae60;
+        }
+
+        .btn-teacher.success:hover {
+            background: #229954;
+        }
+
+        .btn-teacher.danger {
+            background: #e74c3c;
+        }
+
+        .btn-teacher.danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-teacher.warning {
+            background: #f39c12;
+        }
+
+        .btn-teacher.warning:hover {
+            background: #d68910;
+        }
+
+        .management-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .tree-management {
+            height: 610px;
+            overflow: scroll;
+            width: 400px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tree-management h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tree-container {
+            flex: 1;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+            background: #f8f9fa;
+        }
+
+        .chapter-details {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chapter-details h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-group textarea {
+            min-height: 270px;
+            resize: vertical;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-published {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-draft {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .error {
+            color: #e74c3c;
+            padding: 15px;
+            background: #f8d7da;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .success {
+            color: #27ae60;
+            padding: 15px;
+            background: #d4edda;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        /* 树形结构样式 */
+        .teacher-tree {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .teacher-tree ul {
+            list-style: none;
+            padding-left: 25px;
+        }
+
+        .tree-node {
+            color:black;
+            padding: 10px 15px;
+            margin: 5px 0;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            background: white;
+            cursor: move;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tree-node:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 5px rgba(102, 126, 234, 0.2);
+        }
+
+        .tree-node.dragging {
+            opacity: 0.5;
+        }
+
+        .tree-node.selected {
+            border-color: #667eea;
+            background: #e8f4f8;
+        }
+
+        .tree-node-content {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .tree-node-actions {
+            display: flex;
+            gap: 5px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .tree-node:hover .tree-node-actions {
+            opacity: 1;
+        }
+
+        .tree-node-btn {
+            padding: 3px 8px;
+            border: none;
+            border-radius: 3px;
+            background: #f8f9fa;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .tree-node-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .tree-node-btn.delete {
+            color: #e74c3c;
+        }
+
+        .tree-node-btn.delete:hover {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .tree-handle {
+            cursor: move;
+            color: #999;
+            margin-right: 5px;
+        }
+
+        .tree-handle:hover {
+            color: #667eea;
+        }
+
+        .empty-tree {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+
+        /* 拖拽样式 */
+        .sortable-ghost {
+            opacity: 0.4;
+            background: #f8f9fa;
+        }
+
+        .sortable-chosen {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1024px) {
+            .management-container {
+                flex-direction: column;
+            }
+
+            .tree-management {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> 教师管理平台</h2>
+        <div class="user-info">
+            <div class="nav-links">
+                <a href="teacher_resources.html" class="active"><i class="fas fa-book-open"></i> 学习资源管理</a>
+                <a href="teacher_test.html"><i class="fas fa-edit"></i> 题目管理</a>
+                <a href="teacher_images.html"><i class="fas fa-image"></i> 图片管理</a>
+                <a href="teacher_survey_editor.html"><i class="fas fa-clipboard-list"></i> 问卷/反思管理</a>
+                <a href="teacher_practice_monitor.html"><i class="fas fa-chart-line"></i> 练习监控</a>
+                <a href="teacher_fixed_practice.html"><i class="fas fa-chalkboard"></i> 课堂练习</a>
+                <a href="teacher_tasks.html"><i class="fas fa-tasks"></i> 学习任务</a>
+            <a href="teacher_dox_settings.html"><i class="fas fa-sliders-h"></i> 学生管理</a>
+                <a href="login.html" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container teacher-container">
+        <div class="teacher-header">
+            <h2><i class="fas fa-sitemap"></i> 章节管理</h2>
+            <div class="teacher-actions">
+                <button class="btn-teacher" onclick="saveChapterOrder()">
+                    <i class="fas fa-save"></i> 保存排序
+                </button>
+                <button class="btn-teacher" onclick="createNewChapter()">
+                    <i class="fas fa-plus"></i> 新增章节
+                </button>
+                <button class="btn-teacher warning" onclick="refreshTree()">
+                    <i class="fas fa-sync"></i> 刷新
+                </button>
+            </div>
+        </div>
+
+        <div id="messageArea"></div>
+
+        <div class="management-container">
+            <!-- 左侧树形管理 -->
+            <div class="tree-management">
+                <h3><i class="fas fa-project-diagram"></i> 章节结构</h3>
+                <div class="tree-container">
+                    <div id="treeLoading" class="loading">
+                        <i class="fas fa-spinner fa-spin"></i> 加载章节树中...
+                    </div>
+                    <div id="treeError" class="error" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i> <span id="treeErrorMessage"></span>
+                    </div>
+                    <div id="treeContainer" style="display: none;">
+                        <!-- 章节树将在这里渲染 -->
+                    </div>
+                </div>
+                <div class="tree-actions" style="display: flex;">
+                    <button class="btn-teacher" onclick="expandAll()" style="margin-right: 20px;">
+                        <i class="fas fa-expand"></i> 全部展开
+                    </button>
+                    <button class="btn-teacher" onclick="collapseAll()">
+                        <i class="fas fa-compress"></i> 全部收起
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧章节详情 -->
+            <div class="chapter-details">
+                <h3><i class="fas fa-edit"></i> 章节详情</h3>
+                <div id="detailLoading" class="loading" style="display: none;">
+                    <i class="fas fa-spinner fa-spin"></i> 加载章节详情中...
+                </div>
+                <div id="detailError" class="error" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i> <span id="detailErrorMessage"></span>
+                </div>
+                <div id="detailEmpty" style="text-align: center; padding: 40px; color: #888;">
+                    <i class="fas fa-file-alt" style="font-size: 48px; margin-bottom: 20px;"></i>
+                    <h3>选择章节进行编辑</h3>
+                    <p>请在左侧选择章节或创建新章节</p>
+                </div>
+                <form id="chapterForm" style="display: none;">
+                    <input type="hidden" id="chapterId" name="id">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="title"><i class="fas fa-heading"></i> 章节标题 *</label>
+                            <input type="text" id="title" name="title" required placeholder="请输入章节标题">
+                        </div>
+                        <div class="form-group">
+                            <label for="parent_id"><i class="fas fa-folder"></i> 父章节</label>
+                            <select id="parent_id" name="parent_id">
+                                <option value="">无（顶级章节）</option>
+                                <!-- 父章节选项将通过JavaScript动态填充 -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="order_index"><i class="fas fa-sort-numeric-down"></i> 排序序号</label>
+                            <input type="number" id="order_index" name="order_index" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="is_published"><i class="fas fa-eye"></i> 发布状态</label>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="is_published" name="is_published" checked>
+                                <label for="is_published">对学生可见</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="content"><i class="fas fa-file-alt"></i> 章节内容 (Markdown)</label>
+                        <textarea id="content" name="content" placeholder="请输入Markdown格式的章节内容..."></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn-teacher" onclick="openImageManager()">
+                            <i class="fas fa-image"></i> 插入图片
+                        </button>
+                        <button type="submit" class="btn-teacher" id="saveBtn">
+                            <i class="fas fa-save"></i> 保存章节
+                        </button>
+                        <button type="button" class="btn-teacher danger" onclick="deleteChapter()" id="deleteBtn" style="display: none;">
+                            <i class="fas fa-trash"></i> 删除章节
+                        </button>
+                        <button type="button" class="btn-teacher" onclick="resetForm()">
+                            <i class="fas fa-times"></i> 取消编辑
+                        </button>
+                        <button type="button" class="btn-teacher" onclick="previewChapter()" id="previewBtn" style="display: none;">
+                            <i class="fas fa-eye"></i> 预览
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片管理模态框 -->
+    <div id="imageManagerModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+        <div class="modal-content" style="background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 800px; border-radius: 10px; max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="color: #667eea; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-images"></i> 图片管理
+                </h3>
+                <button class="btn-teacher danger" onclick="closeImageManager()" style="padding: 8px 16px;">
+                    <i class="fas fa-times"></i> 关闭
+                </button>
+            </div>
+            
+            <!-- 上传图片区域 -->
+            <div class="upload-section" style="margin-bottom: 30px; padding: 20px; border: 2px dashed #667eea; border-radius: 10px; background: #f8f9fa;">
+                <h4 style="color: #667eea; margin-bottom: 15px;">
+                    <i class="fas fa-upload"></i> 上传新图片
+                </h4>
+                <div id="uploadError" class="error" style="display: none;"></div>
+                <div id="uploadSuccess" class="success" style="display: none;"></div>
+                
+                <form id="uploadForm" enctype="multipart/form-data" style="display: flex; flex-direction: column; gap: 15px;">
+                    <div class="form-group">
+                        <label for="imageFile">
+                            <i class="fas fa-file-image"></i> 选择图片文件 (最大10MB)
+                        </label>
+                        <input type="file" id="imageFile" name="image" accept="image/*" required
+                               style="width: 100%; padding: 10px; border: 2px solid #e0e0e0; border-radius: 5px;">
+                        <small style="color: #666; font-size: 12px;">支持所有图片格式 (JPEG, PNG, GIF, WebP, SVG等)</small>
+                    </div>
+                    
+                    <div class="form-actions" style="display: flex; gap: 10px;">
+                        <button type="button" class="btn-teacher" onclick="uploadImage()" id="uploadBtn">
+                            <i class="fas fa-upload"></i> 上传图片
+                        </button>
+                        <button type="reset" class="btn-teacher warning" onclick="resetUploadForm()">
+                            <i class="fas fa-redo"></i> 重置
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="uploadProgress" style="display: none; margin-top: 15px;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>上传中...</span>
+                    </div>
+                    <div style="width: 100%; height: 10px; background: #e0e0e0; border-radius: 5px; overflow: hidden;">
+                        <div id="progressBar" style="width: 0%; height: 100%; background: #667eea; transition: width 0.3s;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 图片列表区域 -->
+            <div class="images-section">
+                <h4 style="color: #667eea; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-th"></i> 已上传图片
+                    <span id="imageCount" style="font-size: 14px; color: #666; margin-left: 10px;">(0张)</span>
+                </h4>
+                
+                <div id="imagesLoading" class="loading" style="text-align: center; padding: 20px;">
+                    <i class="fas fa-spinner fa-spin"></i> 加载图片中...
+                </div>
+                
+                <div id="imagesError" class="error" style="display: none;"></div>
+                
+                <div id="imagesEmpty" style="text-align: center; padding: 30px; color: #888; display: none;">
+                    <i class="fas fa-images" style="font-size: 48px; margin-bottom: 15px;"></i>
+                    <p>暂无图片，请上传新图片</p>
+                </div>
+                
+                <div id="imagesGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; margin-top: 20px;">
+                    <!-- 图片缩略图将在这里动态加载 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript库 -->
+    <script src="static/Sortable.min.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        // 全局变量
+        let currentTreeData = [];
+        let currentChapterId = null;
+        let sortableInstance = null;
+        let currentImages = [];
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            checkTeacherAuth();
+            loadChapterTree();
+            initSortable();
+        });
+
+        // 检查教师认证
+        function checkTeacherAuth() {
+            const teacher = localStorage.getItem('teacher');
+            const teacherToken = localStorage.getItem('teacherToken');
+            
+            if (!teacher || !teacherToken) {
+                alert('请先登录教师账号');
+                window.location.href = 'teacher_login.html';
+            }
+        }
+
+        // 加载章节树
+        function loadChapterTree() {
+            showLoading('treeLoading', true);
+            hideError('treeError');
+            
+            fetch('/api/chapters/teacher/tree')
+                .then(response => response.json())
+                .then(data => {
+                    showLoading('treeLoading', false);
+                    
+                    if (data.success) {
+                        currentTreeData = data.data;
+                        renderChapterTree(data.data);
+                        populateParentSelect(data.data);
+                    } else {
+                        showError('treeError', '加载章节列表失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    showLoading('treeLoading', false);
+                    console.error('加载章节树失败:', error);
+                    showError('treeError', '网络错误，请检查服务器连接');
+                });
+        }
+
+        // 渲染章节树
+        function renderChapterTree(chapters) {
+            const treeContainer = document.getElementById('treeContainer');
+            
+            if (!chapters || chapters.length === 0) {
+                treeContainer.innerHTML = '<div class="empty-tree"><p>暂无章节，请创建新章节</p></div>';
+                treeContainer.style.display = 'block';
+                return;
+            }
+
+            let html = '<ul class="teacher-tree" id="sortableTree">';
+            
+            function renderNodes(nodes, level = 0) {
+                let result = '';
+                nodes.forEach(node => {
+                    const hasChildren = node.children && node.children.length > 0;
+                    const indent = level * 5;
+                    const statusClass = node.is_published ? 'status-published' : 'status-draft';
+                    const statusText = node.is_published ? '已发布' : '草稿';
+                    
+                    result += `
+                        <li data-id="${node.id}" data-parent="${node.parent_id || ''}">
+                            <div class="tree-node" onclick="selectChapter(${node.id})">
+                                <div class="tree-node-content">
+                                    <span class="tree-handle">
+                                        <i class="fas fa-arrows-alt"></i>
+                                    </span>
+                                    <span class="title" style="margin-left: ${indent}px">
+                                        ${node.title}
+                                    </span>
+                                    <span class="status-badge ${statusClass}">${statusText}</span>
+                                </div>
+                                <div class="tree-node-actions">
+                                    <button class="tree-node-btn" onclick="editChapter(${node.id}, event)">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="tree-node-btn delete" onclick="deleteChapter(${node.id}, event)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            ${hasChildren ? `<ul>${renderNodes(node.children, level + 1)}</ul>` : ''}
+                        </li>
+                    `;
+                });
+                return result;
+            }
+
+            html += renderNodes(chapters);
+            html += '</ul>';
+            treeContainer.innerHTML = html;
+            treeContainer.style.display = 'block';
+
+            // 初始化拖拽排序
+            initSortable();
+        }
+
+        // 初始化拖拽排序
+        function initSortable() {
+            const sortableTree = document.getElementById('sortableTree');
+            if (!sortableTree) return;
+
+            if (sortableInstance) {
+                sortableInstance.destroy();
+            }
+
+            sortableInstance = new Sortable(sortableTree, {
+                group: 'chapters',
+                animation: 150,
+                handle: '.tree-handle',
+                ghostClass: 'sortable-ghost',
+                chosenClass: 'sortable-chosen',
+                onEnd: function(evt) {
+                    updateTreeOrder();
+                }
+            });
+        }
+
+        // 更新树形结构顺序
+        function updateTreeOrder() {
+            const treeData = extractTreeData();
+            // 这里可以添加视觉反馈，但实际保存需要用户手动点击"保存排序"
+            console.log('树形结构已更新，等待保存:', treeData);
+        }
+
+        // 从DOM提取树形数据
+        function extractTreeData() {
+            const treeData = [];
+            const rootItems = document.querySelectorAll('#sortableTree > li');
+            
+            function extractNode(liElement, parentId = null) {
+                const nodeId = liElement.dataset.id;
+                const children = liElement.querySelector('ul');
+                const childrenData = [];
+                
+                if (children) {
+                    const childItems = children.querySelectorAll('li');
+                    childItems.forEach(child => {
+                        childrenData.push(extractNode(child, nodeId));
+                    });
+                }
+                
+                // 计算order_index（基于DOM中的位置）
+                const parentElement = parentId ? 
+                    document.querySelector(`li[data-id="${parentId}"] ul`) : 
+                    document.getElementById('sortableTree');
+                const siblings = parentElement ? Array.from(parentElement.children) : [];
+                const orderIndex = siblings.indexOf(liElement);
+                
+                return {
+                    id: parseInt(nodeId),
+                    parent_id: parentId,
+                    order_index: orderIndex,
+                    children: childrenData
+                };
+            }
+            
+            rootItems.forEach(item => {
+                treeData.push(extractNode(item));
+            });
+            
+            return treeData;
+        }
+
+        // 保存章节顺序
+        function saveChapterOrder() {
+            const treeData = extractTreeData();
+            
+            // 扁平化数据以便发送到后端
+            const updates = flattenTreeData(treeData);
+            
+            if (updates.length === 0) {
+                showMessage('warning', '没有需要保存的更改');
+                return;
+            }
+            
+            fetch('/api/chapters/teacher/chapters/reorder/batch', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updates)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('success', '章节顺序保存成功');
+                    loadChapterTree(); // 刷新树形结构
+                } else {
+                    showMessage('error', '保存失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('保存顺序失败:', error);
+                showMessage('error', '网络错误，请检查服务器连接');
+            });
+        }
+
+        // 扁平化树形数据
+        function flattenTreeData(nodes, parentId = null) {
+            let result = [];
+            
+            nodes.forEach((node, index) => {
+                result.push({
+                    id: node.id,
+                    parent_id: parentId,
+                    order_index: index
+                });
+                
+                if (node.children && node.children.length > 0) {
+                    result = result.concat(flattenTreeData(node.children, node.id));
+                }
+            });
+            
+            return result;
+        }
+
+        // 填充父章节选择框
+        function populateParentSelect(chapters, excludeId = null, level = 0) {
+            const select = document.getElementById('parent_id');
+            // 清空现有选项（除了第一个"无"选项）
+            while (select.options.length > 1) {
+                select.remove(1);
+            }
+            
+            function addOptions(nodes, level) {
+                nodes.forEach(node => {
+                    if (node.id !== excludeId) {
+                        const prefix = '— '.repeat(level);
+                        const option = new Option(prefix + node.title, node.id);
+                        select.add(option);
+                        
+                        if (node.children && node.children.length > 0) {
+                            addOptions(node.children, level + 1);
+                        }
+                    }
+                });
+            }
+            
+            addOptions(chapters, 0);
+        }
+
+        // 选择章节
+        function selectChapter(chapterId) {
+            currentChapterId = chapterId;
+            
+            // 更新选中状态
+            document.querySelectorAll('.tree-node').forEach(node => {
+                node.classList.remove('selected');
+            });
+            
+            const selectedNode = document.querySelector(`.tree-node[onclick*="${chapterId}"]`);
+            if (selectedNode) {
+                selectedNode.classList.add('selected');
+            }
+            
+            // 加载章节详情
+            loadChapterDetail(chapterId);
+        }
+
+        // 加载章节详情
+        function loadChapterDetail(chapterId) {
+            showLoading('detailLoading', true);
+            hideError('detailError');
+            document.getElementById('detailEmpty').style.display = 'none';
+            document.getElementById('chapterForm').style.display = 'none';
+            
+            fetch(`/api/chapters/teacher/chapters/${chapterId}`)
+                .then(response => response.json())
+                .then(data => {
+                    showLoading('detailLoading', false);
+                    
+                    if (data.success) {
+                        populateForm(data.data);
+                        document.getElementById('chapterForm').style.display = 'block';
+                        document.getElementById('deleteBtn').style.display = 'block';
+                        document.getElementById('previewBtn').style.display = 'block';
+                    } else {
+                        showError('detailError', '加载章节详情失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    showLoading('detailLoading', false);
+                    console.error('加载章节详情失败:', error);
+                    showError('detailError', '网络错误，请检查服务器连接');
+                });
+        }
+
+        // 填充表单
+        function populateForm(chapter) {
+            document.getElementById('chapterId').value = chapter.id;
+            document.getElementById('title').value = chapter.title;
+            document.getElementById('content').value = chapter.content;
+            document.getElementById('order_index').value = chapter.order_index;
+            document.getElementById('is_published').checked = chapter.is_published;
+            
+            // 设置父章节
+            const parentSelect = document.getElementById('parent_id');
+            parentSelect.value = chapter.parent_id || '';
+        }
+
+        // 创建新章节
+        function createNewChapter() {
+            currentChapterId = null;
+            
+            // 重置表单
+            document.getElementById('chapterForm').reset();
+            document.getElementById('chapterId').value = '';
+            document.getElementById('parent_id').value = '';
+            document.getElementById('order_index').value = 0;
+            document.getElementById('is_published').checked = true;
+            
+            // 显示表单
+            document.getElementById('detailEmpty').style.display = 'none';
+            document.getElementById('chapterForm').style.display = 'block';
+            document.getElementById('deleteBtn').style.display = 'none';
+            document.getElementById('previewBtn').style.display = 'none';
+            
+            // 清除选中状态
+            document.querySelectorAll('.tree-node').forEach(node => {
+                node.classList.remove('selected');
+            });
+        }
+
+        // 编辑章节
+        function editChapter(chapterId, event) {
+            if (event) event.stopPropagation();
+            selectChapter(chapterId);
+        }
+
+        // 保存章节
+        document.getElementById('chapterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const chapterId = document.getElementById('chapterId').value;
+            const formData = {
+                title: document.getElementById('title').value.trim(),
+                content: document.getElementById('content').value,
+                parent_id: document.getElementById('parent_id').value || null,
+                order_index: parseInt(document.getElementById('order_index').value) || 0,
+                is_published: document.getElementById('is_published').checked
+            };
+            
+            if (!formData.title) {
+                showMessage('error', '章节标题不能为空');
+                return;
+            }
+            
+            const url = chapterId ? 
+                `/api/chapters/teacher/chapters/${chapterId}` : 
+                '/api/chapters/teacher/chapters';
+            
+            const method = chapterId ? 'PUT' : 'POST';
+            
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('success', chapterId ? '章节更新成功' : '章节创建成功');
+                    loadChapterTree();
+                    
+                    if (!chapterId) {
+                        // 如果是新建章节，选择它
+                        setTimeout(() => {
+                            selectChapter(data.data.id);
+                        }, 500);
+                    }
+                } else {
+                    showMessage('error', '保存失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('保存章节失败:', error);
+                showMessage('error', '网络错误，请检查服务器连接');
+            });
+        });
+
+        // 删除章节
+        function deleteChapter(chapterId, event) {
+            if (event) event.stopPropagation();
+            
+            const idToDelete = chapterId || currentChapterId;
+            if (!idToDelete) return;
+            
+            if (!confirm('确定要删除这个章节吗？此操作不可恢复。')) {
+                return;
+            }
+            
+            fetch(`/api/chapters/teacher/chapters/${idToDelete}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showMessage('success', '章节删除成功');
+                    loadChapterTree();
+                    resetForm();
+                } else {
+                    showMessage('error', '删除失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('删除章节失败:', error);
+                showMessage('error', '网络错误，请检查服务器连接');
+            });
+        }
+
+        // 重置表单
+        function resetForm() {
+            document.getElementById('chapterForm').style.display = 'none';
+            document.getElementById('detailEmpty').style.display = 'block';
+            document.querySelectorAll('.tree-node').forEach(node => {
+                node.classList.remove('selected');
+            });
+            currentChapterId = null;
+        }
+
+        // 预览章节
+        function previewChapter() {
+            if (!currentChapterId) return;
+            window.open(`resources.html?chapter=${currentChapterId}`, '_blank');
+        }
+
+        // 刷新树形结构
+        function refreshTree() {
+            loadChapterTree();
+            showMessage('info', '正在刷新...');
+        }
+
+        // 全部展开
+        function expandAll() {
+            document.querySelectorAll('.teacher-tree ul').forEach(ul => {
+                ul.style.display = 'block';
+            });
+        }
+
+        // 全部收起
+        function collapseAll() {
+            document.querySelectorAll('.teacher-tree ul').forEach(ul => {
+                ul.style.display = 'none';
+            });
+        }
+
+        // 显示/隐藏加载状态
+        function showLoading(elementId, show) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.style.display = show ? 'block' : 'none';
+            }
+        }
+
+        // 显示错误
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.style.display = 'block';
+                const messageElement = element.querySelector('span');
+                if (messageElement) {
+                    messageElement.textContent = message;
+                }
+            }
+        }
+
+        // 隐藏错误
+        function hideError(elementId) {
+            const element = document.getElementById(elementId);
+            if (element) {
+                element.style.display = 'none';
+            }
+        }
+
+        // 显示消息
+        function showMessage(type, message) {
+            const messageArea = document.getElementById('messageArea');
+            messageArea.innerHTML = `
+                <div class="${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    ${message}
+                </div>
+            `;
+            messageArea.style.display = 'block';
+            
+            // 3秒后自动隐藏
+            setTimeout(() => {
+                messageArea.style.display = 'none';
+            }, 3000);
+        }
+
+        // 登出
+        function logout() {
+            localStorage.removeItem('teacher');
+            localStorage.removeItem('teacherToken');
+            window.location.href = 'teacher_login.html';
+        }
+
+        // 添加自定义API调用（因为原api.js可能没有教师相关API）
+        // 这里我们扩展fetch函数以处理教师API
+        // 注意：实际项目中应该统一API管理
+        // 为了简化，我们直接使用fetch
+
+        // 图片管理功能
+        function openImageManager() {
+            const modal = document.getElementById('imageManagerModal');
+            modal.style.display = 'block';
+            loadImages();
+        }
+
+        function closeImageManager() {
+            const modal = document.getElementById('imageManagerModal');
+            modal.style.display = 'none';
+            resetUploadForm();
+        }
+
+        // 重置上传表单
+        function resetUploadForm() {
+            document.getElementById('uploadForm').reset();
+            document.getElementById('uploadError').style.display = 'none';
+            document.getElementById('uploadSuccess').style.display = 'none';
+            document.getElementById('uploadProgress').style.display = 'none';
+            document.getElementById('progressBar').style.width = '0%';
+        }
+
+        // 加载图片列表
+        function loadImages() {
+            const chapterId = currentChapterId;
+            if (!chapterId) {
+                showImageError('请先选择章节');
+                return;
+            }
+
+            showImageLoading(true);
+            hideImageError();
+            hideImagesEmpty();
+
+            fetch(`/api/chapters/teacher/images?chapter_id=${chapterId}`)
+                .then(response => response.json())
+                .then(data => {
+                    showImageLoading(false);
+                    
+                    if (data.success) {
+                        currentImages = data.data;
+                        renderImageGrid(data.data);
+                    } else {
+                        showImageError('加载图片失败: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    showImageLoading(false);
+                    console.error('加载图片失败:', error);
+                    showImageError('网络错误，请检查服务器连接');
+                });
+        }
+
+        // 渲染图片网格
+        function renderImageGrid(images) {
+            const grid = document.getElementById('imagesGrid');
+            const empty = document.getElementById('imagesEmpty');
+            const count = document.getElementById('imageCount');
+            
+            if (!images || images.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+                count.textContent = '(0张)';
+                return;
+            }
+
+            let html = '';
+            images.forEach(img => {
+                // 创建缩略图URL（直接使用原图，实际项目中应该生成缩略图）
+                const thumbUrl = img.url;
+                const fileName = img.original_name || img.filename;
+                const fileSize = formatFileSize(img.size);
+                
+                html += `
+                    <div class="image-item" style="border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden; background: white;">
+                        <div style="position: relative; height: 120px; overflow: hidden; background: #f8f9fa;">
+                            <img src="${thumbUrl}" 
+                                 alt="${fileName}"
+                                 style="width: 100%; height: 100%; object-fit: contain; padding: 5px;"
+                                 onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"150\" height=\"120\" viewBox=\"0 0 150 120\"><rect width=\"150\" height=\"120\" fill=\"%23f8f9fa\"/><text x=\"50%\" y=\"50%\" text-anchor=\"middle\" dy=\".3em\" fill=\"%23666\" font-family=\"Arial, sans-serif\" font-size=\"12\">图片加载失败</text></svg>'">
+                            <button class="btn-teacher danger" 
+                                    onclick="deleteImage(${img.id})"
+                                    style="position: absolute; top: 5px; right: 5px; padding: 4px 8px; font-size: 12px;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <div style="padding: 10px; border-top: 1px solid #e0e0e0;">
+                            <div style="font-size: 12px; color: #333; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${fileName}">
+                                ${fileName}
+                            </div>
+                            <div style="font-size: 11px; color: #666; margin-bottom: 8px;">
+                                ${fileSize}
+                            </div>
+                            <button class="btn-teacher" 
+                                    onclick="insertImage('${img.filename}', '${fileName}')"
+                                    style="width: 100%; padding: 6px; font-size: 12px;">
+                                <i class="fas fa-plus"></i> 插入
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+            empty.style.display = 'none';
+            count.textContent = `(${images.length}张)`;
+        }
+
+        // 上传图片
+        function uploadImage() {
+            const fileInput = document.getElementById('imageFile');
+            const file = fileInput.files[0];
+            const chapterId = currentChapterId;
+            
+            if (!file) {
+                showUploadError('请选择要上传的图片文件');
+                return;
+            }
+
+            if (!chapterId) {
+                showUploadError('请先选择章节');
+                return;
+            }
+
+            // 验证文件大小（10MB）
+            const maxSize = 10 * 1024 * 1024; // 10MB in bytes
+            if (file.size > maxSize) {
+                showUploadError('图片大小不能超过10MB');
+                return;
+            }
+
+            // 验证文件类型
+            if (!file.type.startsWith('image/')) {
+                showUploadError('请选择图片文件');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', file);
+            formData.append('chapter_id', chapterId);
+
+            // 显示上传进度
+            showUploadProgress(true);
+
+            fetch('/api/chapters/teacher/images/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                showUploadProgress(false);
+                
+                if (data.success) {
+                    showUploadSuccess('图片上传成功');
+                    resetUploadForm();
+                    loadImages(); // 刷新图片列表
+                } else {
+                    showUploadError('上传失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                showUploadProgress(false);
+                console.error('上传图片失败:', error);
+                showUploadError('网络错误，请检查服务器连接');
+            });
+        }
+
+        // 删除图片
+        function deleteImage(imageId) {
+            if (!confirm('确定要删除这张图片吗？此操作不可恢复。')) {
+                return;
+            }
+
+            fetch(`/api/chapters/teacher/images/${imageId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showUploadSuccess('图片删除成功');
+                    loadImages(); // 刷新图片列表
+                } else {
+                    showUploadError('删除失败: ' + data.message);
+                }
+            })
+            .catch(error => {
+                console.error('删除图片失败:', error);
+                showUploadError('网络错误，请检查服务器连接');
+            });
+        }
+
+        // 插入图片到编辑器
+        function insertImage(filename, altText) {
+            const contentTextarea = document.getElementById('content');
+            const markdown = `![${altText}](${filename})`;
+            
+            // 获取当前光标位置
+            const start = contentTextarea.selectionStart;
+            const end = contentTextarea.selectionEnd;
+            const text = contentTextarea.value;
+            
+            // 插入Markdown图片语法
+            contentTextarea.value = text.substring(0, start) + markdown + text.substring(end);
+            
+            // 移动光标到插入内容之后
+            contentTextarea.selectionStart = contentTextarea.selectionEnd = start + markdown.length;
+            
+            // 聚焦到文本框
+            contentTextarea.focus();
+            
+            // 显示成功消息
+            showUploadSuccess('图片已插入到编辑器中');
+        }
+
+        // 显示/隐藏图片加载状态
+        function showImageLoading(show) {
+            const element = document.getElementById('imagesLoading');
+            if (element) {
+                element.style.display = show ? 'block' : 'none';
+            }
+        }
+
+        function hideImageError() {
+            const element = document.getElementById('imagesError');
+            if (element) {
+                element.style.display = 'none';
+            }
+        }
+
+        function showImageError(message) {
+            const element = document.getElementById('imagesError');
+            if (element) {
+                element.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+                element.style.display = 'block';
+            }
+        }
+
+        function hideImagesEmpty() {
+            const element = document.getElementById('imagesEmpty');
+            if (element) {
+                element.style.display = 'none';
+            }
+        }
+
+        // 显示/隐藏上传进度
+        function showUploadProgress(show) {
+            const progress = document.getElementById('uploadProgress');
+            const uploadBtn = document.getElementById('uploadBtn');
+            
+            if (progress) {
+                progress.style.display = show ? 'block' : 'none';
+            }
+            
+            if (uploadBtn) {
+                uploadBtn.disabled = show;
+            }
+            
+            // 模拟进度条（实际项目中应该使用真实的上传进度）
+            if (show) {
+                let width = 0;
+                const interval = setInterval(() => {
+                    if (width >= 90) {
+                        clearInterval(interval);
+                        return;
+                    }
+                    width += 10;
+                    document.getElementById('progressBar').style.width = width + '%';
+                }, 200);
+            } else {
+                document.getElementById('progressBar').style.width = '100%';
+                setTimeout(() => {
+                    document.getElementById('progressBar').style.width = '0%';
+                }, 500);
+            }
+        }
+
+        function showUploadError(message) {
+            const element = document.getElementById('uploadError');
+            if (element) {
+                element.innerHTML = `<i class="fas fa-exclamation-triangle"></i> ${message}`;
+                element.style.display = 'block';
+            }
+            
+            // 隐藏其他消息
+            document.getElementById('uploadSuccess').style.display = 'none';
+        }
+
+        function showUploadSuccess(message) {
+            const element = document.getElementById('uploadSuccess');
+            if (element) {
+                element.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+                element.style.display = 'block';
+            }
+            
+            // 隐藏错误消息
+            document.getElementById('uploadError').style.display = 'none';
+        }
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>

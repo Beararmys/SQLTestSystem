@@ -1,0 +1,495 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>教师测试 - SQL课程在线答题平台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="./static/all.min.css">
+    <style>
+        .teacher-container {
+            display: flex;
+            gap: 20px;
+            height: calc(100vh - 100px);
+        }
+        
+        .teacher-left-panel {
+            flex: 0 0 300px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .teacher-right-panel {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .question-list {
+            margin-top: 15px;
+        }
+        
+        .question-item {
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .question-item:hover {
+            border-color: #667eea;
+            background: #f8f9fa;
+        }
+        
+        .question-item.active {
+            border-color: #667eea;
+            background: #e8f4f8;
+        }
+        
+        .question-item h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        
+        .question-meta {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .search-box {
+            margin-bottom: 15px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-options select {
+            flex: 1;
+            min-width: 100px;
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .question-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .editor-section {
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .editor-section h3 {
+            margin-top: 0;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .stats-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .editor-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .btn-new {
+            background: #27ae60;
+        }
+        
+        .btn-new:hover {
+            background: #229954;
+        }
+        
+        .btn-test {
+            background: #f39c12;
+        }
+        
+        .btn-test:hover {
+            background: #e67e22;
+        }
+        
+        .btn-delete {
+            background: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background: #c0392b;
+        }
+        
+        .btn-delete:disabled {
+            background: #e9a49d;
+            cursor: not-allowed;
+        }
+        
+        .knowledge-points-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .kp-tag {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #e8f4f8;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        
+        .kp-tag input[type="checkbox"] {
+            margin: 0;
+        }
+        
+        .test-section {
+            margin-top: 30px;
+        }
+        
+        .sql-editor {
+            width: 100%;
+            height: 150px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            resize: none;
+            margin-bottom: 15px;
+        }
+        
+        .sql-editor:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .test-result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .test-result.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        
+        .test-result.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        
+        .test-actions {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <div class="navbar">
+        <h2><i class="fas fa-chalkboard-teacher"></i> 教师管理平台</h2>
+        <div class="user-info">
+            <div class="nav-links">
+                <a href="teacher_resources.html"><i class="fas fa-book-open"></i> 学习资源管理</a>
+                <a href="teacher_test.html" class="active"><i class="fas fa-edit"></i> 题目管理</a>
+                <a href="teacher_images.html"><i class="fas fa-image"></i> 图片管理</a>
+                <a href="teacher_survey_editor.html"><i class="fas fa-clipboard-list"></i> 问卷/反思管理</a>
+                <a href="teacher_practice_monitor.html"><i class="fas fa-chart-line"></i> 练习监控</a>
+                <a href="teacher_fixed_practice.html"><i class="fas fa-chalkboard"></i> 课堂练习</a>
+                <a href="teacher_tasks.html"><i class="fas fa-tasks"></i> 学习任务</a>
+            <a href="teacher_dox_settings.html"><i class="fas fa-sliders-h"></i> 学生管理</a>
+                <a href="login.html" onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出登录</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="teacher-container">
+            <!-- 左侧面板：题目列表 -->
+            <div class="teacher-left-panel">
+                <h3>题目列表</h3>
+                
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索题目标题...">
+                </div>
+                
+                <div class="filter-options">
+                    <select id="difficultyFilter">
+                        <option value="">所有难度</option>
+                        <option value="1">基础</option>
+                        <option value="2">中等</option>
+                        <option value="3">困难</option>
+                    </select>
+                    
+                    <select id="chapterFilter">
+                        <option value="">所有章节</option>
+                    </select>
+                </div>
+                
+                <div class="question-list" id="questionList">
+                    <!-- 题目列表将通过JavaScript动态加载 -->
+                </div>
+                
+                <button class="btn btn-new" id="newQuestionBtn" style="margin-top: 15px;">创建新题目</button>
+            </div>
+
+            <!-- 右侧面板：题目编辑和测试 -->
+            <div class="teacher-right-panel">
+                <div id="questionEditor" style="display: none;">
+                    <div class="question-editor">
+                        <!-- 题目基本信息 -->
+                        <div class="editor-section">
+                            <h3>题目基本信息</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="questionTitle">题目标题 *</label>
+                                    <input type="text" id="questionTitle" placeholder="请输入题目标题">
+                                </div>
+                                <div class="form-group">
+                                    <label for="questionDifficulty">难度 *</label>
+                                    <select id="questionDifficulty">
+                                        <option value="1">基础 (1)</option>
+                                        <option value="2">中等 (2)</option>
+                                        <option value="3">困难 (3)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="questionChapter">章节</label>
+                                    <input type="text" id="questionChapter" placeholder="例如: 第一章">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="questionDescription">题目描述 *</label>
+                                <textarea id="questionDescription" placeholder="请输入题目描述，说明需要完成的任务"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="questionType">题目类型 *</label>
+                                <select id="questionType">
+                                    <option value="code">代码题 (SQL)</option>
+                                    <option value="multiple_choice">选择题</option>
+                                </select>
+                            </div>
+                            
+                            <!-- 选择题选项容器，默认隐藏 -->
+                            <div id="multipleChoiceOptions" style="display: none;">
+                                <div class="form-group">
+                                    <label for="optionsJson">选项 (JSON数组) *</label>
+                                    <textarea id="optionsJson" placeholder='[{"label": "A", "text": "选项A描述"}, {"label": "B", "text": "选项B描述"}, {"label": "C", "text": "选项C描述"}, {"label": "D", "text": "选项D描述"}]'></textarea>
+                                    <p style="font-size: 12px; color: #666; margin-top: 5px;">
+                                        格式：包含4个选项的JSON数组，每个选项必须有"label"和"text"字段，label为单个字符（如A、B、C、D）
+                                    </p>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="correctAnswer">正确答案 *</label>
+                                    <select id="correctAnswer">
+                                        <option value="">请选择正确答案</option>
+                                        <option value="A">A</option>
+                                        <option value="B">B</option>
+                                        <option value="C">C</option>
+                                        <option value="D">D</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="explanation">题目解析</label>
+                                    <textarea id="explanation" placeholder="请输入题目解析，用于解释正确答案" rows="3"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>知识点</label>
+                                <div id="knowledgePointsSelector" class="knowledge-points-selector">
+                                    <!-- 知识点复选框将通过JavaScript动态加载 -->
+                                </div>
+                                <input type="text" id="newKnowledgePoint" placeholder="输入新知识点名称（多个用逗号分隔）" style="margin-top: 10px;">
+                            </div>
+                        </div>
+
+                        <!-- 表结构和数据 -->
+                        <div class="editor-section">
+                            <h3>表结构和数据</h3>
+                            <div class="form-group">
+                                <label for="tableSchema">表结构 (CREATE TABLE 语句) *</label>
+                                <textarea id="tableSchema" placeholder="请输入完整的CREATE TABLE语句"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="referenceData">参考数据 (INSERT 语句) *</label>
+                                <textarea id="referenceData" placeholder="请输入INSERT语句，可以包含多行数据"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 预期结果 -->
+                        <div class="editor-section">
+                            <h3>预期结果</h3>
+                            <div class="form-group">
+                                <label for="expectedResult">预期结果 (JSON数组) *</label>
+                                <textarea id="expectedResult" placeholder='请输入JSON数组，例如: [{"id": 1, "name": "张三"}, {"id": 2, "name": "李四"}]'></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 题目统计 -->
+                        <div class="editor-section" id="questionStats" style="display: none;">
+                            <h3>题目统计</h3>
+                            <div class="stats-info">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="totalAttempts">0</div>
+                                    <div class="stat-label">答题次数</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="correctAttempts">0</div>
+                                    <div class="stat-label">正确次数</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="correctRate">0%</div>
+                                    <div class="stat-label">正确率</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="questionElo">1200</div>
+                                    <div class="stat-label">Elo难度</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 编辑器操作按钮 -->
+                        <div class="editor-actions">
+                            <button class="btn" id="saveBtn">保存题目</button>
+                            <button class="btn btn-secondary" id="cancelBtn">取消</button>
+                            <button class="btn btn-test" id="testBtn">测试题目</button>
+                            <button class="btn btn-delete" id="deleteBtn"><i class="fas fa-trash"></i> 删除题目</button>
+                        </div>
+                    </div>
+
+                    <!-- SQL测试区域 -->
+                    <div class="test-section">
+                        <h3>SQL测试</h3>
+                        <textarea class="sql-editor" id="testSqlEditor" placeholder="在此输入SQL语句进行测试..."></textarea>
+                        
+                        <div class="test-actions">
+                            <button class="btn" id="runTestBtn">执行测试</button>
+                            <button class="btn btn-secondary" id="clearTestBtn">清空</button>
+                        </div>
+                        
+                        <div id="testResult" class="test-result" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div id="welcomeMessage" style="text-align: center; padding: 50px;">
+                    <h3>欢迎使用教师测试页面</h3>
+                    <p>请从左侧选择一道题目进行编辑和测试，或点击"创建新题目"按钮创建新题目。</p>
+                    <p>您可以修改题目的所有信息，并使用SQL测试功能验证题目的正确性。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/tableParser.js"></script>
+    <script src="js/teacher_test.js"></script>
+</body>
+</html>
